@@ -1,0 +1,181 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Ürün Düzenle | Bean & Co.</title>
+
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet">
+
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            background: #f8f5f0;
+            font-family: 'DM Sans', sans-serif;
+            color: #29231f;
+            padding: 40px 20px;
+        }
+
+        .container {
+            max-width: 650px;
+            margin: auto;
+        }
+
+        .header {
+            background: #29231f;
+            color: white;
+            padding: 28px;
+            border-radius: 16px;
+            margin-bottom: 25px;
+        }
+
+        .header h1 {
+            font-family: 'Playfair Display', serif;
+            margin: 0 0 8px;
+            font-size: 28px;
+        }
+
+        .header p {
+            color: #c9bfb7;
+            margin: 0;
+            font-size: 13px;
+        }
+
+        .card {
+            background: white;
+            padding: 30px;
+            border-radius: 16px;
+            border: 1px solid #eee8e1;
+        }
+
+        label {
+            display: block;
+            margin: 18px 0 8px;
+            font-size: 12px;
+            font-weight: 700;
+        }
+
+        input, select {
+            width: 100%;
+            padding: 14px;
+            border: 1px solid #eee8e1;
+            border-radius: 9px;
+            background: #fcfbf9;
+            font-family: inherit;
+            outline: none;
+        }
+
+        input:focus, select:focus {
+            border-color: #79563f;
+        }
+
+        .buttons {
+            display: flex;
+            gap: 12px;
+            margin-top: 25px;
+        }
+
+        button, .back {
+            padding: 14px 20px;
+            border-radius: 9px;
+            border: none;
+            text-decoration: none;
+            font-family: inherit;
+            font-weight: 700;
+            cursor: pointer;
+            text-align: center;
+        }
+
+        button {
+            background: #79563f;
+            color: white;
+            flex: 1;
+        }
+
+        button:hover {
+            background: #29231f;
+        }
+
+        .back {
+            background: #eee8e1;
+            color: #543b2c;
+        }
+
+        @media(max-width: 500px) {
+            .buttons {
+                flex-direction: column;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="container">
+
+    <div class="header">
+        <h1>✎ Ürün Düzenle</h1>
+        <p>Ürün bilgilerini buradan güncelleyebilirsin.</p>
+    </div>
+
+    <div class="card">
+
+        <form action="{{ url_for('urun_guncelle', id=urun.id) }}" method="POST" enctype="multipart/form-data">
+
+            <label>ÜRÜN ADI</label>
+            <input type="text" name="ad" value="{{ urun.ad }}" required>
+
+            <label>ÜRÜN FİYATI (TL)</label>
+            <input type="number" name="fiyat" step="0.01" value="{{ urun.fiyat }}" required>
+
+            <label>KATEGORİ</label>
+            <select name="kategori_id" required>
+                {% for kategori in kategoriler %}
+                    <option value="{{ kategori.id }}"
+                    {% if kategori.id == urun.kategori_id %}selected{% endif %}>
+                        {{ kategori.ad }}
+                    </option>
+                {% endfor %}
+            </select>
+
+            <label>ALERJEN BİLGİLERİ</label>
+            <input type="text" name="alerjenler"
+                   value="{{ urun.alerjenler or '' }}"
+                   placeholder="Örn. Süt, fındık, soya">
+                   <label>MEVCUT ÜRÜN FOTOĞRAFI</label>
+
+{% if urun.foto %}
+    <img src="{{ url_for('static', filename='uploads/' + urun.foto) }}"
+         style="width:150px; height:150px; object-fit:cover; border-radius:12px;">
+
+    <br>
+
+    <label style="font-weight:500;">
+        <input type="checkbox" name="foto_sil" value="1"
+               style="width:auto;">
+        Mevcut fotoğrafı sil
+    </label>
+{% else %}
+    <p style="color:#9b928b; font-size:13px;">Bu ürünün fotoğrafı bulunmuyor.</p>
+{% endif %}
+
+<label>YENİ FOTOĞRAF SEÇ</label>
+<input type="file" name="foto" accept="image/png,image/jpeg,image/webp">
+
+            <div class="buttons">
+                <a href="{{ url_for('ana_sayfa') }}" class="back">← Geri Dön</a>
+                <button type="submit">✓ Değişiklikleri Kaydet</button>
+            </div>
+
+        </form>
+
+    </div>
+
+</div>
+
+</body>
+</html>
