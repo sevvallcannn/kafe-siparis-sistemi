@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="tr">
 <head>
@@ -9,137 +10,174 @@
 
 <style>
 :root {
-    --dark: #29231f;
-    --brown: #79563f;
-    --cream: #f8f5f0;
+    --green: #173f32;
+    --green-light: #285c49;
+    --green-soft: #e8f0eb;
+    --caramel: #bd8750;
+    --caramel-dark: #9e6b3d;
+    --cream: #f8f5ee;
     --white: #ffffff;
-    --muted: #9b928b;
-    --border: #eee8e1;
-    --green: #4c8866;
+    --text: #26352e;
+    --muted: #89928b;
+    --border: #e9e9e2;
+    --danger: #c75b52;
 }
 
-* { box-sizing: border-box; }
+* {
+    box-sizing: border-box;
+}
+
+html {
+    scroll-behavior: smooth;
+}
 
 body {
     margin: 0;
-    background: var(--cream);
-    color: var(--dark);
+    background: #f7f8f5;
+    color: var(--text);
     font-family: 'DM Sans', sans-serif;
 }
 
+/* SOL MENÜ */
 .sidebar {
     width: 250px;
     height: 100vh;
     position: fixed;
     left: 0;
     top: 0;
-    background: var(--dark);
+    background: var(--green);
     color: white;
     padding: 30px 20px;
+    z-index: 10;
+    box-shadow: 5px 0 25px rgba(23, 63, 50, .08);
 }
 
 .logo {
     font-family: 'Playfair Display', serif;
-    font-size: 25px;
-    margin-bottom: 8px;
+    font-size: 28px;
+    margin-bottom: 7px;
+    letter-spacing: .3px;
 }
 
-.logo span { color: #d4a77d; }
+.logo span {
+    color: #e4b77f;
+}
 
 .logo-sub {
-    color: #a99d93;
-    font-size: 11px;
+    color: #b8c9bf;
+    font-size: 10px;
     letter-spacing: 2px;
     margin-bottom: 50px;
 }
 
 .menu-title {
     font-size: 10px;
-    color: #92867e;
+    color: #a9beb2;
     letter-spacing: 2px;
-    margin: 25px 12px 12px;
+    margin: 25px 12px 13px;
 }
 
 .menu a {
     display: block;
-    padding: 14px;
-    color: #c9bfb7;
+    padding: 13px 14px;
+    color: #d5e0d9;
     text-decoration: none;
-    border-radius: 10px;
-    margin: 6px 0;
-    font-size: 14px;
-    transition: .2s;
+    border-radius: 11px;
+    margin: 7px 0;
+    font-size: 12px;
+    font-weight: 600;
+    transition: .25s;
 }
 
-.menu a:hover, .menu a.active {
-    background: #493b32;
+.menu a:hover,
+.menu a.active {
+    background: #315e4c;
     color: white;
+    transform: translateX(3px);
 }
 
 .sidebar-bottom {
     position: absolute;
     bottom: 30px;
-    color: #a99d93;
-    font-size: 12px;
+    color: #b8c9bf;
+    font-size: 11px;
+    line-height: 1.8;
 }
 
+/* ANA ALAN */
 .main {
     margin-left: 250px;
-    padding: 35px 45px;
+    padding: 38px 45px;
 }
 
 .topbar {
     display: flex;
     justify-content: space-between;
     align-items: center;
-    margin-bottom: 35px;
+    margin-bottom: 32px;
 }
 
 .welcome h1 {
     font-family: 'Playfair Display', serif;
-    font-size: 30px;
+    font-size: 32px;
+    color: var(--green);
     margin: 0 0 8px;
 }
 
 .welcome p {
     color: var(--muted);
     margin: 0;
-    font-size: 14px;
+    font-size: 13px;
 }
 
 .admin {
     background: white;
-    padding: 12px 18px;
-    border-radius: 12px;
-    font-size: 13px;
-    box-shadow: 0 3px 15px #00000008;
+    padding: 12px 17px;
+    border-radius: 30px;
+    font-size: 11px;
+    font-weight: 700;
+    color: var(--green);
+    border: 1px solid var(--border);
+    box-shadow: 0 5px 18px rgba(0,0,0,.035);
 }
 
+/* İSTATİSTİK KARTLARI */
 .stats {
     display: grid;
     grid-template-columns: repeat(3, 1fr);
     gap: 18px;
-    margin-bottom: 30px;
+    margin-bottom: 28px;
 }
 
 .stat {
     background: white;
-    padding: 24px;
-    border-radius: 15px;
+    padding: 23px 25px;
+    border-radius: 16px;
     border: 1px solid var(--border);
+    box-shadow: 0 5px 20px rgba(30, 60, 45, .035);
+    transition: .25s;
+}
+
+.stat:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 10px 25px rgba(30, 60, 45, .07);
 }
 
 .stat-label {
     color: var(--muted);
-    font-size: 13px;
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 1px;
 }
 
 .stat-number {
-    font-size: 30px;
+    font-size: 29px;
     font-weight: 800;
+    color: var(--green);
     margin-top: 12px;
 }
 
+/* KARTLAR */
 .content-grid {
     display: grid;
     grid-template-columns: 1fr 1fr;
@@ -149,50 +187,111 @@ body {
 
 .card {
     background: white;
-    border-radius: 16px;
+    border-radius: 17px;
     padding: 25px;
     border: 1px solid var(--border);
     margin-bottom: 22px;
+    box-shadow: 0 5px 20px rgba(30, 60, 45, .035);
 }
 
 .card h2 {
     font-family: 'Playfair Display', serif;
     font-size: 21px;
+    color: var(--green);
     margin: 0 0 8px;
 }
 
 .card-desc {
-    font-size: 12px;
+    font-size: 11px;
     color: var(--muted);
-    margin-bottom: 23px;
+    margin-bottom: 22px;
 }
 
+/* FORM ALANLARI */
 label {
     display: block;
-    font-size: 12px;
-    font-weight: 700;
+    font-size: 10px;
+    font-weight: 800;
+    color: #526158;
     margin: 14px 0 7px;
+    letter-spacing: .5px;
 }
 
-input, select {
+input,
+select {
     width: 100%;
-    padding: 13px 14px;
-    border: 1px solid var(--border);
+    padding: 12px 13px;
+    border: 1px solid #e5e7df;
     border-radius: 9px;
-    background: #fcfbf9;
+    background: #fcfcfa;
     font-family: inherit;
+    font-size: 12px;
+    color: var(--text);
     outline: none;
+    transition: .2s;
 }
 
-input:focus, select:focus {
-    border-color: var(--brown);
+input:focus,
+select:focus {
+    border-color: var(--caramel);
+    box-shadow: 0 0 0 3px rgba(189, 135, 80, .12);
+    background: white;
 }
-/* Ürün ekleme kartını tam genişlik yap */
+
+/* BUTONLAR */
+button {
+    border: none;
+    background: var(--green);
+    color: white;
+    padding: 10px 16px;
+    border-radius: 9px;
+    font-size: 11px;
+    font-weight: 700;
+    cursor: pointer;
+    margin-top: 15px;
+    font-family: inherit;
+    transition: .25s;
+}
+
+button:hover {
+    background: var(--green-light);
+    transform: translateY(-2px);
+    box-shadow: 0 5px 12px rgba(23, 63, 50, .15);
+}
+
+/* KATEGORİ VE ALERJEN ETİKETLERİ */
+.category-list {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 9px;
+    margin-top: 19px;
+}
+
+.category {
+    display: inline-flex;
+    align-items: center;
+    gap: 9px;
+    background: var(--cream);
+    color: var(--green);
+    padding: 8px 12px;
+    border-radius: 30px;
+    font-size: 11px;
+    font-weight: 700;
+    border: 1px solid #eee6d8;
+}
+
+.category a {
+    color: var(--danger);
+    text-decoration: none;
+    font-size: 12px;
+    font-weight: 800;
+}
+
+/* ÜRÜN EKLEME */
 .product-card {
     grid-column: 1 / -1;
 }
 
-/* Ürün formunu iki sütuna ayır */
 .product-form-grid {
     display: grid;
     grid-template-columns: 1fr 1fr;
@@ -204,117 +303,161 @@ input:focus, select:focus {
     flex-direction: column;
 }
 
-/* Gold kenarlıklar */
-input, select {
-    border: 1px solid #c6a15b;
-}
-
-input:focus, select:focus {
-    border-color: #a77c32;
-    box-shadow: 0 0 0 3px rgba(198, 161, 91, 0.15);
-}
-
-/* Kaydet butonu */
-.save-button {
-    align-self: flex-start;
-    min-width: 180px;
-    margin-top: 25px;
-    background: #a77c32;
-}
-
-.save-button:hover {
-    background: #79563f;
-}
-
-/* Mobil görünüm */
-@media(max-width: 900px) {
-    .product-form-grid {
-        grid-template-columns: 1fr;
-    }
-}
-
-button {
-    border: none;
-    background: var(--brown);
-    color: white;
-    padding: 13px 20px;
-    border-radius: 9px;
-    font-weight: 700;
-    cursor: pointer;
-    margin-top: 18px;
-    font-family: inherit;
-    transition: .2s;
-}
-
-button:hover { background: var(--dark); }
-
-.category-list {
+.allergen-options {
     display: flex;
     flex-wrap: wrap;
     gap: 9px;
-    margin-top: 20px;
+    margin-top: 10px;
 }
 
-.category {
-    background: #f4eee8;
-    color: var(--brown);
-    padding: 9px 13px;
+.allergen-option {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    background: var(--cream);
+    border: 1px solid #eee5d7;
+    padding: 9px 12px;
+    border-radius: 9px;
+    cursor: pointer;
+    margin: 0;
+    font-size: 11px;
+    color: var(--green);
+}
+
+.allergen-option input {
+    width: auto;
+    margin: 0;
+    accent-color: var(--green);
+}
+
+.save-button {
+    align-self: flex-start;
+    min-width: 145px;
+    margin-top: 23px;
+    background: var(--caramel);
+}
+
+.save-button:hover {
+    background: var(--caramel-dark);
+}
+
+/* ÜRÜN KATEGORİ BALONCUKLARI */
+.menu-category-list {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin: 20px 0 22px;
+}
+
+.menu-category {
+    border: 1px solid #e8dfd0;
+    background: var(--cream);
+    color: var(--green);
+    padding: 10px 17px;
     border-radius: 30px;
-    font-size: 12px;
+    font-size: 11px;
     font-weight: 700;
+    cursor: pointer;
+    margin: 0;
+    transition: .25s;
 }
 
-.table-wrap { overflow-x: auto; }
+.menu-category:hover {
+    background: #f0e1cd;
+    color: var(--green);
+    transform: translateY(-2px);
+}
+
+.menu-category.active {
+    background: var(--green);
+    color: white;
+    border-color: var(--green);
+    box-shadow: 0 4px 12px rgba(23, 63, 50, .16);
+}
+
+.category-hint {
+    background: #f8f5ee;
+    color: #8b755d;
+    border: 1px dashed #ddc9ad;
+    padding: 25px;
+    border-radius: 12px;
+    text-align: center;
+    font-size: 12px;
+    margin-top: 15px;
+}
+
+/* ÜRÜN TABLOSU */
+.table-wrap {
+    overflow-x: auto;
+}
 
 table {
     width: 100%;
     border-collapse: collapse;
-    min-width: 600px;
+    min-width: 650px;
 }
 
 th {
     text-align: left;
-    color: var(--muted);
-    font-size: 11px;
+    color: #879188;
+    font-size: 10px;
     text-transform: uppercase;
-    letter-spacing: 1px;
-    padding: 15px 12px;
+    letter-spacing: .8px;
+    padding: 14px 12px;
     border-bottom: 1px solid var(--border);
+    background: #fafbf8;
 }
 
 td {
-    padding: 17px 12px;
-    border-bottom: 1px solid #f2eee9;
-    font-size: 13px;
+    padding: 15px 12px;
+    border-bottom: 1px solid #f0f1ec;
+    font-size: 11px;
+}
+
+tbody tr:hover {
+    background: #fbfcf9;
 }
 
 .price {
     font-weight: 800;
-    color: var(--brown);
+    color: var(--green);
 }
 
 .allergen {
-    background: #fff1e8;
-    color: #b66a42;
+    display: inline-block;
+    background: #f8eee2;
+    color: var(--caramel-dark);
     padding: 6px 9px;
     border-radius: 20px;
-    font-size: 11px;
+    font-size: 10px;
+}
+
+.edit-link {
+    color: var(--green);
+    text-decoration: none;
+    font-weight: 700;
+    margin-right: 10px;
 }
 
 .delete {
-    color: #c04c4c;
+    color: var(--danger);
     text-decoration: none;
     font-weight: 700;
 }
 
-.delete:hover { text-decoration: underline; }
+.edit-link:hover,
+.delete:hover {
+    text-decoration: underline;
+}
 
 .empty {
     color: var(--muted);
-    padding: 25px;
+    padding: 20px;
     text-align: center;
+    font-size: 12px;
 }
 
+/* MOBİL UYUMLULUK */
 @media(max-width: 900px) {
     .sidebar {
         width: 100%;
@@ -323,28 +466,46 @@ td {
         padding: 20px;
     }
 
-    .logo-sub, .menu-title, .sidebar-bottom { display: none; }
+    .logo-sub,
+    .menu-title,
+    .sidebar-bottom {
+        display: none;
+    }
 
     .menu {
         display: flex;
         flex-wrap: wrap;
     }
 
-    .menu a { padding: 10px; }
+    .menu a {
+        padding: 10px;
+    }
 
     .main {
         margin-left: 0;
         padding: 25px 18px;
     }
 
-    .content-grid { grid-template-columns: 1fr; }
+    .content-grid,
+    .product-form-grid {
+        grid-template-columns: 1fr;
+    }
 
-    .stats { grid-template-columns: 1fr; }
+    .stats {
+        grid-template-columns: 1fr;
+    }
 }
 
 @media(max-width: 500px) {
-    .topbar { align-items: flex-start; gap: 15px; flex-direction: column; }
-    .welcome h1 { font-size: 25px; }
+    .topbar {
+        align-items: flex-start;
+        gap: 15px;
+        flex-direction: column;
+    }
+
+    .welcome h1 {
+        font-size: 25px;
+    }
 }
 </style>
 </head>
@@ -356,14 +517,19 @@ td {
     <div class="logo-sub">COFFEE MANAGEMENT</div>
 
     <div class="menu-title">ANA MENÜ</div>
+
     <nav class="menu">
         <a href="/" class="active">◈ &nbsp; Genel Bakış</a>
         <a href="#kategoriler">▤ &nbsp; Kategoriler</a>
+        <a href="#alerjenler">⚠ &nbsp; Alerjenler</a>
         <a href="#urun-ekle">＋ &nbsp; Ürün Ekle</a>
         <a href="#urunler">☷ &nbsp; Ürünler</a>
     </nav>
 
-    <div class="sidebar-bottom">☕ Kafe Sipariş Sistemi<br>© 2026 Bean & Co.</div>
+    <div class="sidebar-bottom">
+        ☕ Kafe Sipariş Sistemi<br>
+        © 2026 Bean & Co.
+    </div>
 </aside>
 
 <main class="main">
@@ -377,7 +543,9 @@ td {
         <div class="admin">👤 Yönetici Paneli</div>
     </div>
 
+    <!-- İSTATİSTİKLER -->
     <section class="stats">
+
         <div class="stat">
             <div class="stat-label">TOPLAM KATEGORİ</div>
             <div class="stat-number">{{ kategoriler|length }}</div>
@@ -390,15 +558,19 @@ td {
 
         <div class="stat">
             <div class="stat-label">SİSTEM DURUMU</div>
-            <div class="stat-number" style="font-size:21px;color:#4c8866;">● Aktif</div>
+            <div class="stat-number" style="font-size:20px;color:#285c49;">
+                ● Aktif
+            </div>
         </div>
+
     </section>
 
     <div class="content-grid">
 
+        <!-- KATEGORİ YÖNETİMİ -->
         <section class="card" id="kategoriler">
             <h2>Kategori Yönetimi</h2>
-            <div class="card-desc">Menü kategorilerini oluştur.</div>
+            <div class="card-desc">Menü kategorilerini oluştur ve yönet.</div>
 
             <form action="/kategori-ekle" method="POST">
                 <label>KATEGORİ ADI</label>
@@ -407,146 +579,256 @@ td {
             </form>
 
             <div class="category-list">
-    {% for kategori in kategoriler %}
-        <div class="category" style="display:flex; align-items:center; gap:10px;">
-            {{ kategori.ad }}
+                {% for kategori in kategoriler %}
+                    <div class="category">
+                        {{ kategori.ad }}
 
-            <a href="/kategori-sil/{{ kategori.id }}"
-               onclick="return confirm('Bu kategoriyi silmek istediğine emin misin?')"
-               style="color:#c04c4c; text-decoration:none; font-weight:800;">
-                ✕
-            </a>
-        </div>
-    {% else %}
-        <span class="empty">Henüz kategori eklenmedi.</span>
-    {% endfor %}
-</div>
-        </section>
-        <section class="card" id="alerjenler">
-    <h2>Alerjen Yönetimi</h2>
-    <div class="card-desc">Ürünlerde kullanılacak alerjenleri yönet.</div>
-
-    <form action="/alerjen-ekle" method="POST">
-        <label>ALERJEN ADI</label>
-        <input type="text" name="ad" placeholder="Örn. Fındık" required>
-        <button type="submit">＋ Alerjen Ekle</button>
-    </form>
-
-    <div class="category-list">
-        {% for alerjen in alerjenler %}
-            <div class="category" style="display:flex; align-items:center; gap:10px;">
-                {{ alerjen.ad }}
-
-                <a href="/alerjen-sil/{{ alerjen.id }}"
-                   onclick="return confirm('Bu alerjeni silmek istediğine emin misin?')"
-                   style="color:#c04c4c; text-decoration:none; font-weight:800;">
-                    ✕
-                </a>
+                        <a href="/kategori-sil/{{ kategori.id }}"
+                           onclick="return confirm('Bu kategoriyi silmek istediğine emin misin?')">
+                            ✕
+                        </a>
+                    </div>
+                {% else %}
+                    <span class="empty">Henüz kategori eklenmedi.</span>
+                {% endfor %}
             </div>
-        {% else %}
-            <span class="empty">Henüz alerjen eklenmedi.</span>
-        {% endfor %}
-    </div>
-</section>
+        </section>
 
+        <!-- ALERJEN YÖNETİMİ -->
+        <section class="card" id="alerjenler">
+            <h2>Alerjen Yönetimi</h2>
+            <div class="card-desc">Ürünlerde kullanılacak alerjenleri yönet.</div>
+
+            <form action="/alerjen-ekle" method="POST">
+                <label>ALERJEN ADI</label>
+                <input type="text" name="ad" placeholder="Örn. Fındık" required>
+                <button type="submit">＋ Alerjen Ekle</button>
+            </form>
+
+            <div class="category-list">
+                {% for alerjen in alerjenler %}
+                    <div class="category">
+                        {{ alerjen.ad }}
+
+                        <a href="/alerjen-sil/{{ alerjen.id }}"
+                           onclick="return confirm('Bu alerjeni silmek istediğine emin misin?')">
+                            ✕
+                        </a>
+                    </div>
+                {% else %}
+                    <span class="empty">Henüz alerjen eklenmedi.</span>
+                {% endfor %}
+            </div>
+        </section>
+
+        <!-- YENİ ÜRÜN EKLEME -->
         <section class="card product-card" id="urun-ekle">
             <h2>Yeni Ürün Ekle</h2>
             <div class="card-desc">Menüye yeni bir ürün ekle.</div>
 
-           <form action="/urun-ekle" method="POST" enctype="multipart/form-data" class="product-form-grid">
+            <form action="/urun-ekle"
+                  method="POST"
+                  enctype="multipart/form-data"
+                  class="product-form-grid">
 
-    <div class="form-column">
+                <div class="form-column">
 
-        <label>ÜRÜN ADI</label>
-        <input type="text" name="ad" placeholder="Örn. Caramel Latte" required>
+                    <label>ÜRÜN ADI</label>
+                    <input type="text"
+                           name="ad"
+                           placeholder="Örn. Caramel Latte"
+                           required>
 
-        <label>FİYAT (TL)</label>
-        <input type="number" step="0.01" name="fiyat" placeholder="150.00" required>
+                    <label>FİYAT (TL)</label>
+                    <input type="number"
+                           step="0.01"
+                           name="fiyat"
+                           placeholder="150.00"
+                           required>
 
-        <label>KATEGORİ</label>
-        <select name="kategori_id" required>
-            <option value="">Kategori seç</option>
-            {% for kategori in kategoriler %}
-                <option value="{{ kategori.id }}">{{ kategori.ad }}</option>
-            {% endfor %}
-        </select>
+                    <label>KATEGORİ</label>
+                    <select name="kategori_id" required>
+                        <option value="">Kategori seç</option>
+                        {% for kategori in kategoriler %}
+                            <option value="{{ kategori.id }}">
+                                {{ kategori.ad }}
+                            </option>
+                        {% endfor %}
+                    </select>
 
-    </div>
+                </div>
 
-    <div class="form-column">
+                <div class="form-column">
 
-        <label>ALERJEN BİLGİSİ</label>
-        <input type="text" name="alerjenler" placeholder="Örn. Süt, fındık, soya">
+                    <label>ALERJENLER</label>
 
-        <label>ÜRÜN FOTOĞRAFI</label>
-        <input type="file" name="foto" accept="image/png,image/jpeg,image/webp">
+                    <div class="allergen-options">
+                        {% for alerjen in alerjenler %}
+                            <label class="allergen-option">
+                                <input type="checkbox"
+                                       name="alerjenler"
+                                       value="{{ alerjen.ad }}">
+                                {{ alerjen.ad }}
+                            </label>
+                        {% else %}
+                            <p>Henüz alerjen eklenmemiş. Önce Alerjen Yönetimi bölümünden ekle.</p>
+                        {% endfor %}
+                    </div>
 
-        <button type="submit" class="save-button">＋ Ürünü Kaydet</button>
+                    <label>ÜRÜN FOTOĞRAFI</label>
+                    <input type="file"
+                           name="foto"
+                           accept="image/png,image/jpeg,image/webp">
 
-    </div>
+                    <button type="submit" class="save-button">
+                        ＋ Ürünü Kaydet
+                    </button>
 
-</form>
+                </div>
+
+            </form>
         </section>
 
     </div>
 
+    <!-- KATEGORİYE GÖRE ÜRÜN LİSTESİ -->
     <section class="card" id="urunler">
-        <h2>Menüdeki Ürünler</h2>
-        <div class="card-desc">Eklenen tüm ürünleri buradan görüntüleyebilirsin.</div>
 
-        <div class="table-wrap">
+        <h2>Menüdeki Ürünler</h2>
+        <div class="card-desc">
+            Görüntülemek istediğin kategoriyi seç.
+        </div>
+
+        <div class="menu-category-list">
+
+            {% for kategori in kategoriler %}
+                <button
+                    type="button"
+                    class="menu-category"
+                    data-category="{{ kategori.id }}"
+                    onclick="kategoriSec(this)">
+                    {{ kategori.ad }}
+                </button>
+            {% else %}
+                <span class="empty">Henüz kategori eklenmemiş.</span>
+            {% endfor %}
+
+        </div>
+
+        <div id="categoryHint" class="category-hint">
+            ☕ Ürünleri görüntülemek için yukarıdan bir kategori seç.
+        </div>
+
+        <div class="table-wrap" id="productTable" style="display:none;">
+
             <table>
                 <thead>
                     <tr>
-                        <th>FOTOĞRAF</th>
                         <th>ÜRÜN ADI</th>
+                        <th>FOTOĞRAF</th>
                         <th>FİYAT</th>
-                        <th>KATEGORİ</th>
                         <th>ALERJENLER</th>
                         <th>İŞLEM</th>
                     </tr>
                 </thead>
 
-                <tbody>
-                    {% for urun in urunler %}
-                    <tr>
-                        <td><strong>{{ urun.ad }}</strong></td>
-                        <td>
-    {% if urun.foto %}
-        <img src="{{ url_for('static', filename='uploads/' + urun.foto) }}"
-             width="60" height="60"
-             style="object-fit:cover; border-radius:10px;">
-    {% else %}
-        <span style="color:#9b928b;">Fotoğraf yok</span>
-    {% endif %}
-</td>
-                        <td class="price">{{ urun.fiyat }} TL</td>
-                        <td>{{ urun.kategori_adi or 'Kategorisiz' }}</td>
-                        <td><span class="allergen">{{ urun.alerjenler or 'Yok' }}</span></td>
-                       <td>
-    <a href="/urun-duzenle/{{ urun.id }}"
-       style="color:#79563f; text-decoration:none; font-weight:700; margin-right:12px;">
-       ✎ Düzenle
-    </a>
+                <tbody id="productTableBody">
 
-    <a class="delete"
-       href="/urun-sil/{{ urun.id }}"
-       onclick="return confirm('Bu ürünü silmek istediğine emin misin?')">
-       Sil
-    </a>
-</td>
-                    </tr>
-                    {% else %}
-                    <tr>
-                        <td colspan="6" class="empty">Henüz ürün eklenmedi. İlk ürününü ekleyebilirsin!</td>
-                    </tr>
+                    {% for urun in urunler %}
+                        <tr class="product-row"
+                            data-category="{{ urun.kategori_id }}">
+
+                            <td>
+                                <strong>{{ urun.ad }}</strong>
+                            </td>
+
+                            <td>
+                                {% if urun.foto %}
+                                    <img
+                                        src="{{ url_for('static', filename='uploads/' + urun.foto) }}"
+                                        width="55"
+                                        height="55"
+                                        style="object-fit:cover;border-radius:10px;">
+                                {% else %}
+                                    <span style="color:#89928b;">Fotoğraf yok</span>
+                                {% endif %}
+                            </td>
+
+                            <td class="price">{{ urun.fiyat }} TL</td>
+
+                            <td>
+                                <span class="allergen">
+                                    {{ urun.alerjenler or 'Yok' }}
+                                </span>
+                            </td>
+
+                            <td>
+                                <a class="edit-link"
+                                   href="/urun-duzenle/{{ urun.id }}">
+                                    ✎ Düzenle
+                                </a>
+
+                                <a class="delete"
+                                   href="/urun-sil/{{ urun.id }}"
+                                   onclick="return confirm('Bu ürünü silmek istediğine emin misin?')">
+                                    Sil
+                                </a>
+                            </td>
+
+                        </tr>
                     {% endfor %}
+
                 </tbody>
             </table>
+
         </div>
+
     </section>
 
 </main>
+
+<script>
+function kategoriSec(buton) {
+
+    const kategoriId = buton.dataset.category;
+
+    // Bütün kategori butonlarının aktif görünümünü kaldır.
+    document.querySelectorAll(".menu-category").forEach(function (b) {
+        b.classList.remove("active");
+    });
+
+    // Tıklanan kategoriyi aktif yap.
+    buton.classList.add("active");
+
+    const urunler = document.querySelectorAll(".product-row");
+    const tablo = document.getElementById("productTable");
+    const bilgi = document.getElementById("categoryHint");
+
+    let bulunanUrun = 0;
+
+    // Sadece seçilen kategoriye ait ürünleri göster.
+    urunler.forEach(function (urun) {
+
+        if (urun.dataset.category === kategoriId) {
+            urun.style.display = "";
+            bulunanUrun++;
+        } else {
+            urun.style.display = "none";
+        }
+
+    });
+
+    tablo.style.display = "block";
+
+    if (bulunanUrun === 0) {
+        bilgi.style.display = "block";
+        bilgi.innerHTML = "Bu kategoride henüz ürün bulunmuyor.";
+        tablo.style.display = "none";
+    } else {
+        bilgi.style.display = "none";
+    }
+}
+</script>
 
 </body>
 </html>
