@@ -228,5 +228,10 @@ def urun_guncelle(id):
             os.remove(eski_yol)
 
     return redirect(url_for("ana_sayfa"))
+@app.route("/menu")
+def musteri_menu():
+    return render_template("menu.html")
+
+
 if __name__ == "__main__":
     app.run(debug=True)
