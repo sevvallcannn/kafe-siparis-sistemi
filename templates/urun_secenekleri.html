@@ -1,0 +1,668 @@
+
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Ürün Seçenekleri | Bean & Co.</title>
+
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet">
+
+<style>
+:root {
+    --green: #173f32;
+    --green-light: #285c49;
+    --caramel: #bd8750;
+    --caramel-dark: #9e6b3d;
+    --cream: #f8f5ee;
+    --text: #26352e;
+    --muted: #89928b;
+    --border: #e9e9e2;
+    --danger: #c75b52;
+}
+
+* { box-sizing: border-box; }
+
+body {
+    margin: 0;
+    padding: 35px;
+    background: #f7f8f5;
+    color: var(--text);
+    font-family: 'DM Sans', sans-serif;
+}
+
+.container {
+    max-width: 1050px;
+    margin: auto;
+}
+
+.header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 15px;
+    margin-bottom: 25px;
+}
+
+.logo {
+    color: var(--green);
+    font-family: 'Playfair Display', serif;
+    font-size: 27px;
+    font-weight: 700;
+}
+
+.logo span { color: var(--caramel); }
+
+.back {
+    text-decoration: none;
+    color: var(--green);
+    background: white;
+    border: 1px solid var(--border);
+    padding: 11px 16px;
+    border-radius: 10px;
+    font-size: 12px;
+    font-weight: 700;
+}
+
+.back:hover { background: var(--cream); }
+
+.product-header {
+    background: var(--green);
+    color: white;
+    padding: 30px;
+    border-radius: 18px;
+    margin-bottom: 25px;
+}
+
+.product-header small {
+    color: #c2d2c8;
+    font-size: 10px;
+    letter-spacing: 2px;
+    font-weight: 700;
+}
+
+.product-header h1 {
+    font-family: 'Playfair Display', serif;
+    font-size: 29px;
+    margin: 10px 0;
+}
+
+.product-header p {
+    color: #d7e2db;
+    font-size: 13px;
+    margin: 0;
+}
+
+.base-price {
+    margin-top: 15px;
+    color: #f2c995;
+    font-weight: 800;
+    font-size: 20px;
+}
+
+.category-label {
+    display: inline-block;
+    margin-top: 15px;
+    padding: 7px 12px;
+    border-radius: 20px;
+    background: rgba(255,255,255,.13);
+    color: #fff;
+    font-size: 11px;
+    font-weight: 700;
+}
+
+.card {
+    background: white;
+    border: 1px solid var(--border);
+    border-radius: 17px;
+    padding: 25px;
+    margin-bottom: 22px;
+    box-shadow: 0 5px 20px rgba(30, 60, 45, .035);
+}
+
+.card h2 {
+    font-family: 'Playfair Display', serif;
+    color: var(--green);
+    font-size: 21px;
+    margin: 0 0 8px;
+}
+
+.description {
+    color: var(--muted);
+    font-size: 12px;
+    margin-bottom: 20px;
+    line-height: 1.7;
+}
+
+label {
+    display: block;
+    font-size: 10px;
+    font-weight: 800;
+    color: #526158;
+    margin: 13px 0 7px;
+    letter-spacing: .5px;
+}
+
+input, select {
+    width: 100%;
+    padding: 12px 13px;
+    border: 1px solid #e5e7df;
+    border-radius: 9px;
+    background: #fcfcfa;
+    font-family: inherit;
+    font-size: 12px;
+    color: var(--text);
+    outline: none;
+}
+
+input:focus, select:focus {
+    border-color: var(--caramel);
+    box-shadow: 0 0 0 3px rgba(189, 135, 80, .12);
+    background: white;
+}
+
+button {
+    border: none;
+    background: var(--green);
+    color: white;
+    padding: 11px 16px;
+    border-radius: 9px;
+    font-size: 11px;
+    font-weight: 700;
+    cursor: pointer;
+    font-family: inherit;
+    transition: .2s;
+}
+
+button:hover {
+    background: var(--green-light);
+    transform: translateY(-1px);
+}
+
+.add-button {
+    background: var(--caramel);
+    margin-top: 18px;
+}
+
+.add-button:hover { background: var(--caramel-dark); }
+
+.template-box {
+    background: #f5f8f4;
+    border: 1px solid #dce8dd;
+    border-radius: 13px;
+    padding: 19px;
+    margin-bottom: 22px;
+}
+
+.template-box h3 {
+    color: var(--green);
+    font-size: 15px;
+    margin: 0 0 8px;
+}
+
+.template-box p {
+    color: #69776e;
+    font-size: 12px;
+    line-height: 1.7;
+    margin: 0 0 12px;
+}
+
+.template-button {
+    background: var(--green);
+}
+
+.group-card {
+    border: 1px solid #e9e5dc;
+    background: #fffefa;
+    padding: 23px;
+    border-radius: 15px;
+    margin-top: 18px;
+}
+
+.group-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 15px;
+    margin-bottom: 15px;
+}
+
+.group-top h3 {
+    color: var(--green);
+    font-size: 16px;
+    margin: 0;
+}
+
+.tag {
+    display: inline-block;
+    background: #e8f0eb;
+    color: var(--green);
+    padding: 6px 10px;
+    border-radius: 20px;
+    font-size: 10px;
+    font-weight: 700;
+}
+
+.group-edit-grid {
+    display: grid;
+    grid-template-columns: 1.5fr 1fr 1fr auto;
+    gap: 12px;
+    align-items: end;
+}
+
+.group-edit-grid button,
+.option-add-grid button {
+    margin-bottom: 1px;
+    white-space: nowrap;
+}
+
+.option-add-grid {
+    display: grid;
+    grid-template-columns: 1.5fr 1fr auto;
+    gap: 12px;
+    align-items: end;
+}
+
+.option-section {
+    margin-top: 22px;
+    padding-top: 17px;
+    border-top: 1px solid var(--border);
+}
+
+.option-section h4 {
+    margin: 0 0 12px;
+    color: var(--green);
+    font-size: 12px;
+}
+
+.option-item {
+    display: grid;
+    grid-template-columns: 1.5fr 1fr auto auto;
+    gap: 10px;
+    align-items: end;
+    padding: 13px;
+    margin-bottom: 10px;
+    background: var(--cream);
+    border-radius: 10px;
+}
+
+.option-item label { margin-top: 0; }
+.option-item input { background: white; }
+
+.delete-button {
+    background: #f7e9e7;
+    color: var(--danger);
+}
+
+.delete-button:hover {
+    background: #f0d7d4;
+    color: #9f3932;
+}
+
+.empty {
+    text-align: center;
+    background: var(--cream);
+    color: var(--muted);
+    padding: 22px;
+    border-radius: 10px;
+    font-size: 12px;
+}
+
+.info {
+    background: #f8f5ee;
+    border: 1px dashed #ddc9ad;
+    color: #806b51;
+    padding: 15px;
+    border-radius: 10px;
+    font-size: 11px;
+    line-height: 1.8;
+    margin-top: 17px;
+}
+
+@media(max-width: 750px) {
+    body { padding: 18px; }
+
+    .group-edit-grid,
+    .option-add-grid,
+    .option-item {
+        grid-template-columns: 1fr;
+    }
+
+    .group-top,
+    .header {
+        align-items: flex-start;
+        flex-direction: column;
+    }
+
+    .product-header h1 { font-size: 24px; }
+}
+</style>
+</head>
+
+<body>
+
+<div class="container">
+
+    <div class="header">
+        <div class="logo">Bean <span>&</span> Co.</div>
+        <a href="/" class="back">← Yönetim Paneline Dön</a>
+    </div>
+
+    <section class="product-header">
+        <small>ÜRÜN SEÇENEKLERİ YÖNETİMİ</small>
+
+        <h1>{{ urun.ad }}</h1>
+
+        <p>
+            Bu ürüne özel boyut, içerik çıkarma, süt, şurup ve ekstra malzeme
+            seçeneklerini buradan yönetebilirsin.
+        </p>
+
+        <div class="base-price">
+            Ürün başlangıç fiyatı: {{ "%.2f"|format(urun.fiyat) }} TL
+        </div>
+
+        <div class="category-label">
+            Kategori: {{ urun.kategori_adi or "Kategorisiz" }}
+        </div>
+    </section>
+
+    <!-- KATEGORİYE UYGUN HAZIR ŞABLON -->
+    <section class="card">
+
+        <h2>Ürüne Uygun Hazır Seçenekler</h2>
+
+        <div class="description">
+            Ürünün kategorisine göre başlangıç seçeneklerini tek tuşla oluştur.
+            Daha sonra seçenekleri bu sayfadan değiştirebilirsin.
+        </div>
+
+        <div class="template-box">
+            <h3>{{ urun.kategori_adi or "Bu kategori" }} için seçenek şablonu</h3>
+
+            <p>
+                {% if urun.kategori_adi == "Sıcak Kahveler" or urun.kategori_adi == "Soğuk Kahveler" %}
+                    Boyut, süt tercihi ve şurup seçenekleri oluşturulur.
+                {% elif urun.kategori_adi == "Sıcak İçecekler" or urun.kategori_adi == "Soğuk İçecekler" %}
+                    Küçük, orta ve büyük boy seçenekleri oluşturulur.
+                {% elif urun.kategori_adi == "Atıştırmalıklar" %}
+                    Sandviç ve benzeri ürünler için çıkarılabilecek içerik grubu oluşturulur. Malzemeleri ürüne göre sen eklersin.
+                {% elif urun.kategori_adi == "Tatlılar" %}
+                    Tek porsiyon tatlılar için çıkarılabilecek içerik grubu oluşturulur.
+                {% elif urun.kategori_adi == "Dondurmalar" %}
+                    Çikolata sosu, karamel sosu, fındık ve benzeri ekstra seçenekler oluşturulur.
+                {% else %}
+                    Bu kategori için hazır şablon bulunamadı. Aşağıdan kendi seçenek grubunu oluşturabilirsin.
+                {% endif %}
+            </p>
+
+            <form action="{{ url_for('urun_secenekleri', urun_id=urun.id) }}"
+                  method="POST"
+                  onsubmit="return confirm('Eksik hazır seçenek grupları oluşturulsun mu? Mevcut grupların silinmeyecek.');">
+
+                <button type="submit" class="template-button">
+                    ✦ Kategori Şablonunu Oluştur
+                </button>
+
+            </form>
+        </div>
+
+        <div class="info">
+            <strong>Bilgi:</strong> Hazır şablon mevcut seçeneklerini silmez.
+            Aynı isimde bir grup zaten varsa onu tekrar oluşturmaz.
+            Boyut ve ekstra malzeme fiyatlarını ürününe göre değiştirebilirsin.
+        </div>
+
+    </section>
+
+    <!-- YENİ SEÇENEK GRUBU EKLE -->
+    <section class="card">
+
+        <h2>＋ Kendi Seçenek Grubunu Oluştur</h2>
+
+        <div class="description">
+            Örneğin Boyut, Süt Tercihi, Şurup, İçeriğinden Çıkarılsın
+            veya Ekstra Malzemeler gibi gruplar oluşturabilirsin.
+        </div>
+
+        <form action="{{ url_for('secenek_grubu_ekle', urun_id=urun.id) }}"
+              method="POST">
+
+            <label>SEÇENEK GRUBUNUN ADI</label>
+            <input type="text"
+                   name="ad"
+                   placeholder="Örn. İçeriğinden Çıkarılsın"
+                   required>
+
+            <label>SEÇİM TÜRÜ</label>
+            <select name="secim_tipi" required>
+                <option value="tek">Tek seçim yapılabilir</option>
+                <option value="coklu">Birden fazla seçim yapılabilir</option>
+            </select>
+
+            <label>SEÇİM ZORUNLULUĞU</label>
+            <select name="zorunlu" required>
+                <option value="0">İsteğe bağlı</option>
+                <option value="1">Zorunlu</option>
+            </select>
+
+            <button type="submit" class="add-button">
+                ＋ Seçenek Grubunu Oluştur
+            </button>
+
+        </form>
+
+        <div class="info">
+            <strong>Tek seçim:</strong> Müşteri yalnızca bir seçenek seçebilir.
+            Örneğin küçük, orta veya büyük boy.<br>
+
+            <strong>Çoklu seçim:</strong> Müşteri birden fazla seçenek işaretleyebilir.
+            Örneğin vanilya ve karamel şurubu veya çıkarılmasını istediği birkaç malzeme.<br>
+
+            <strong>İsteğe bağlı:</strong> Müşteri seçim yapmadan da ürünü sepete ekleyebilir.
+        </div>
+
+    </section>
+
+    <!-- MEVCUT SEÇENEK GRUPLARI -->
+    <section class="card">
+
+        <h2>Ürünün Seçenek Grupları</h2>
+
+        <div class="description">
+            Oluşturduğun grupları ve bu gruplara ait seçenekleri buradan düzenleyebilirsin.
+        </div>
+
+        {% for grup in gruplar %}
+
+            <div class="group-card">
+
+                <div class="group-top">
+                    <h3>{{ grup.ad }}</h3>
+
+                    {% if grup.secim_tipi == "coklu" %}
+                        <span class="tag">Çoklu seçim</span>
+                    {% else %}
+                        <span class="tag">Tek seçim</span>
+                    {% endif %}
+
+                    {% if grup.zorunlu %}
+                        <span class="tag">Zorunlu</span>
+                    {% else %}
+                        <span class="tag">İsteğe bağlı</span>
+                    {% endif %}
+                </div>
+
+                <!-- GRUP BİLGİLERİNİ DÜZENLE -->
+                <form action="{{ url_for('secenek_grubu_guncelle', grup_id=grup.id) }}"
+                      method="POST">
+
+                    <div class="group-edit-grid">
+
+                        <div>
+                            <label>GRUP ADI</label>
+                            <input type="text"
+                                   name="ad"
+                                   value="{{ grup.ad }}"
+                                   required>
+                        </div>
+
+                        <div>
+                            <label>SEÇİM TÜRÜ</label>
+                            <select name="secim_tipi">
+                                <option value="tek"
+                                    {% if grup.secim_tipi == 'tek' %}selected{% endif %}>
+                                    Tek seçim
+                                </option>
+
+                                <option value="coklu"
+                                    {% if grup.secim_tipi == 'coklu' %}selected{% endif %}>
+                                    Çoklu seçim
+                                </option>
+                            </select>
+                        </div>
+
+                        <div>
+                            <label>ZORUNLULUK</label>
+                            <select name="zorunlu">
+                                <option value="1"
+                                    {% if grup.zorunlu %}selected{% endif %}>
+                                    Zorunlu
+                                </option>
+
+                                <option value="0"
+                                    {% if not grup.zorunlu %}selected{% endif %}>
+                                    İsteğe bağlı
+                                </option>
+                            </select>
+                        </div>
+
+                        <button type="submit">Grubu Güncelle</button>
+
+                    </div>
+                </form>
+
+                <!-- GRUBA YENİ SEÇENEK EKLE -->
+                <div class="option-section">
+
+                    <h4>＋ Bu Gruba Seçenek Ekle</h4>
+
+                    <form action="{{ url_for('secenek_ekle', grup_id=grup.id) }}"
+                          method="POST">
+
+                        <div class="option-add-grid">
+
+                            <div>
+                                <label>SEÇENEK ADI</label>
+                                <input type="text"
+                                       name="ad"
+                                       placeholder="Örn. Salam"
+                                       required>
+                            </div>
+
+                            <div>
+                                <label>FİYAT FARKI (TL)</label>
+                                <input type="number"
+                                       step="0.01"
+                                       name="fiyat_farki"
+                                       value="0"
+                                       required>
+                            </div>
+
+                            <button type="submit" class="add-button">
+                                Seçenek Ekle
+                            </button>
+
+                        </div>
+                    </form>
+
+                </div>
+
+                <!-- MEVCUT SEÇENEKLER -->
+                <div class="option-section">
+
+                    <h4>Mevcut Seçenekler</h4>
+
+                    {% for secenek in grup.secenekler %}
+
+                        <div class="option-item">
+
+                            <form action="{{ url_for('secenek_guncelle', secenek_id=secenek.id) }}"
+                                  method="POST"
+                                  style="display:contents;">
+
+                                <div>
+                                    <label>SEÇENEK ADI</label>
+                                    <input type="text"
+                                           name="ad"
+                                           value="{{ secenek.ad }}"
+                                           required>
+                                </div>
+
+                                <div>
+                                    <label>FİYAT FARKI (TL)</label>
+                                    <input type="number"
+                                           step="0.01"
+                                           name="fiyat_farki"
+                                           value="{{ '%.2f'|format(secenek.fiyat_farki) }}"
+                                           required>
+                                </div>
+
+                                <button type="submit">Güncelle</button>
+
+                            </form>
+
+                            <form action="{{ url_for('secenek_sil', secenek_id=secenek.id) }}"
+                                  method="POST"
+                                  onsubmit="return confirm('Bu seçeneği silmek istediğine emin misin?');">
+
+                                <button type="submit" class="delete-button">
+                                    Sil
+                                </button>
+
+                            </form>
+
+                        </div>
+
+                    {% else %}
+
+                        <div class="empty">
+                            Bu gruba henüz seçenek eklenmedi.
+                        </div>
+
+                    {% endfor %}
+
+                </div>
+
+                <!-- GRUBU SİL -->
+                <div style="text-align:right; margin-top:18px;">
+
+                    <form action="{{ url_for('secenek_grubu_sil', grup_id=grup.id) }}"
+                          method="POST"
+                          onsubmit="return confirm('Bu grubu ve içindeki bütün seçenekleri silmek istediğine emin misin?');">
+
+                        <button type="submit" class="delete-button">
+                            Bu Seçenek Grubunu Sil
+                        </button>
+
+                    </form>
+
+                </div>
+
+            </div>
+
+        {% else %}
+
+            <div class="empty">
+                Bu ürüne henüz seçenek grubu eklenmemiş.
+                Yukarıdaki hazır şablonu veya kendi seçenek grubu formunu kullanabilirsin.
+            </div>
+
+        {% endfor %}
+
+    </section>
+
+</div>
+
+</body>
+</html>
