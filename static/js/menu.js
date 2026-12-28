@@ -14,7 +14,6 @@ const sepetEkrani = document.getElementById("sepetEkrani");
 
 const menuKesfet = document.getElementById("menuKesfet");
 const geriDon = document.getElementById("geriDon");
-const kategoriButonlari = document.querySelectorAll(".kategori-kart");
 
 const seciliKategori = document.getElementById("seciliKategori");
 const urunAlani = document.getElementById("urunAlani");
@@ -26,91 +25,62 @@ const sepetAdet = document.getElementById("sepetAdet");
 const sepetListe = document.getElementById("sepetListe");
 const sepetToplam = document.getElementById("sepetToplam");
 
+const siparisiOnayla = document.getElementById("siparisiOnayla");
 
-// FİŞ ELEMANLARI
 const fisOlustur = document.getElementById("fisOlustur");
 const fisPenceresi = document.getElementById("fisPenceresi");
 const fisKapat = document.getElementById("fisKapat");
 const fisIcerik = document.getElementById("fisIcerik");
 const fisYazdir = document.getElementById("fisYazdir");
 
+const ilkKategoriButonu = document.querySelector(".kategori-kart");
+
+const kategoriButonAlani = ilkKategoriButonu
+    ? ilkKategoriButonu.parentElement
+    : null;
+
 
 // ==========================================
-// 3. SEPET VE SİPARİŞ BİLGİLERİ
+// 3. VERİLER
 // ==========================================
 
+let kategoriler = [];
+let urunler = [];
 let sepet = [];
+let musteriAlerjenleri = [];
+let alerjenTercihleriYuklendi = false;
 
 let siparisNumarasi = null;
+let onayliSiparis = null;
+let siparisOnaylaniyor = false;
+
+
+// URL'DEN MASA NUMARASINI AL
+
+const masaNo = Number(window.MASA_NO);
 
 
 // ==========================================
-// 4. ÖRNEK ÜRÜNLER
+// 4. GÜVENLİ METİN
 // ==========================================
 
-const urunler = {
+function guvenliMetin(metin) {
 
-    "Sıcak Kahveler": [
-        {
-            ad: "Latte",
-            fiyat: 80,
-            foto: "https://images.unsplash.com/photo-1461023058943-07fcbe16d735?w=700",
-            aciklama: "Süt ve espresso ile hazırlanan kahve."
-        },
-        {
-            ad: "Cappuccino",
-            fiyat: 85,
-            foto: "https://images.unsplash.com/photo-1509042239860-f550ce710b93?w=700",
-            aciklama: "Bol süt köpüklü İtalyan kahvesi."
-        }
-    ],
+    return String(metin ?? "").replace(/[&<>"']/g, function (karakter) {
 
-    "Soğuk Kahveler": [
-        {
-            ad: "Ice Latte",
-            fiyat: 90,
-            foto: "https://images.unsplash.com/photo-1517701604599-bb29b565090c?w=700",
-            aciklama: "Serinletici soğuk sütlü kahve."
-        },
-        {
-            ad: "Ice Americano",
-            fiyat: 85,
-            foto: "https://images.unsplash.com/photo-1517701550927-30cf4ba1dba5?w=700",
-            aciklama: "Buzla servis edilen espresso."
-        }
-    ],
+        const karakterler = {
+            "&": "&amp;",
+            "<": "&lt;",
+            ">": "&gt;",
+            '"': "&quot;",
+            "'": "&#39;"
+        };
 
-    "Tatlılar": [
-        {
-            ad: "Çikolatalı Pasta",
-            fiyat: 120,
-            foto: "https://images.unsplash.com/photo-1578985545062-69928b1d9587?w=700",
-            aciklama: "Yoğun çikolatalı özel tatlı."
-        },
-        {
-            ad: "Cheesecake",
-            fiyat: 110,
-            foto: "https://images.unsplash.com/photo-1533134242443-d4fd215305ad?w=700",
-            aciklama: "Kremamsı ve lezzetli cheesecake."
-        }
-    ],
+        return karakterler[karakter];
 
-    "Dondurmalar": [
-        {
-            ad: "Vanilyalı Dondurma",
-            fiyat: 70,
-            foto: "https://images.unsplash.com/photo-1501446529957-6226bd447c46?w=700",
-            aciklama: "Hafif ve ferah vanilya lezzeti."
-        },
-        {
-            ad: "Çikolatalı Dondurma",
-            fiyat: 75,
-            foto: "https://images.unsplash.com/photo-1563805042-7684c019e1cb?w=700",
-            aciklama: "Yoğun çikolata aromalı dondurma."
-        }
-    ]
+    });
 
-};
+}
 
 
 // ==========================================
@@ -119,35 +89,184 @@ const urunler = {
 
 function fiyatYaz(fiyat) {
 
-    return fiyat.toLocaleString("tr-TR", {
+    return Number(fiyat || 0).toLocaleString("tr-TR", {
         minimumFractionDigits: 2,
         maximumFractionDigits: 2
     }) + " TL";
 
 }
+// ==========================================
+// MÜŞTERİNİN ALERJEN TERCİHLERİNİ GETİR
+// ==========================================
+
+async function musteriAlerjenleriniYukle() {
+
+    try {
+
+        const cevap = await fetch("/api/musteri/alerjenler");
+
+        if (!cevap.ok) {
+            throw new Error("Müşteri alerjen tercihleri alınamadı.");
+        }
+
+        const veri = await cevap.json();
+
+        musteriAlerjenleri = veri.alerjenler || [];
+        alerjenTercihleriYuklendi = true;
+
+        console.log("Müşterinin alerjen tercihleri:", musteriAlerjenleri);
+
+    } catch (hata) {
+
+        console.error("Alerjen yükleme hatası:", hata);
+
+        musteriAlerjenleri = [];
+        alerjenTercihleriYuklendi = false;
+
+    }
+
+}
+
+// ==========================================
+// 6. VERİTABANINDAN MENÜ VERİLERİNİ AL
+// ==========================================
+
+async function menuVerileriniYukle() {
+
+    try {
+
+        const cevap = await fetch("/api/menu/veriler");
+
+        if (!cevap.ok) {
+            throw new Error("Menü verileri alınamadı.");
+        }
+
+        const veri = await cevap.json();
+
+        kategoriler = veri.kategoriler || [];
+urunler = veri.urunler || [];
+
+// MÜŞTERİNİN ALERJEN TERCİHLERİNİ YÜKLE
+await musteriAlerjenleriniYukle();
+
+kategorileriGoster();
+
+    } catch (hata) {
+
+        console.error("Menü yükleme hatası:", hata);
+
+        if (urunAlani) {
+            urunAlani.textContent =
+                "Menü yüklenemedi. Lütfen sayfayı yenileyin.";
+        }
+
+        if (kategoriButonAlani) {
+            kategoriButonAlani.textContent =
+                "Kategoriler yüklenemedi. Lütfen sayfayı yenileyin.";
+        }
+
+    }
+
+}
 
 
 // ==========================================
-// 6. MENÜYÜ KEŞFET
+// 7. KATEGORİLERİ GÖSTER
 // ==========================================
 
-menuKesfet.addEventListener("click", function () {
+function kategorileriGoster() {
 
-    karsilamaEkrani.classList.add("gizli");
-    kategoriEkrani.classList.remove("gizli");
+    if (!kategoriButonAlani) {
+        return;
+    }
 
-    window.scrollTo(0, 0);
+    const kategoriAdlari = kategoriler.map(function (kategori) {
+        return kategori.ad;
+    });
 
-});
+    const mevcutButonlar = kategoriButonAlani.querySelectorAll(
+        ".kategori-kart"
+    );
+
+    mevcutButonlar.forEach(function (buton) {
+
+        const kategoriAdi = buton.dataset.kategori;
+
+        buton.hidden = !kategoriAdlari.includes(kategoriAdi);
+
+    });
+
+
+    kategoriler.forEach(function (kategori) {
+
+        const mevcutButon = Array.from(
+            kategoriButonAlani.querySelectorAll(".kategori-kart")
+        ).find(function (buton) {
+
+            return buton.dataset.kategori === kategori.ad;
+
+        });
+
+        if (mevcutButon) {
+            mevcutButon.hidden = false;
+            return;
+        }
+
+        const etiket = ilkKategoriButonu
+            ? ilkKategoriButonu.tagName.toLowerCase()
+            : "button";
+
+        const yeniButon = document.createElement(etiket);
+
+        yeniButon.className = "kategori-kart";
+        yeniButon.dataset.kategori = kategori.ad;
+        yeniButon.textContent = kategori.ad;
+
+        if (etiket === "button") {
+            yeniButon.type = "button";
+        } else {
+            yeniButon.setAttribute("role", "button");
+            yeniButon.setAttribute("tabindex", "0");
+        }
+
+        kategoriButonAlani.appendChild(yeniButon);
+
+    });
+
+}
 
 
 // ==========================================
-// 7. KATEGORİLER
+// 8. MENÜYÜ KEŞFET
 // ==========================================
 
-kategoriButonlari.forEach(function (buton) {
+if (menuKesfet) {
 
-    buton.addEventListener("click", function () {
+    menuKesfet.addEventListener("click", function () {
+
+        karsilamaEkrani.classList.add("gizli");
+        kategoriEkrani.classList.remove("gizli");
+
+        window.scrollTo(0, 0);
+
+    });
+
+}
+
+
+// ==========================================
+// 9. KATEGORİ SEÇİMİ
+// ==========================================
+
+if (kategoriButonAlani) {
+
+    kategoriButonAlani.addEventListener("click", function (event) {
+
+        const buton = event.target.closest(".kategori-kart");
+
+        if (!buton || buton.hidden) {
+            return;
+        }
 
         const kategoriAdi = buton.dataset.kategori;
 
@@ -162,49 +281,170 @@ kategoriButonlari.forEach(function (buton) {
 
     });
 
-});
+
+    kategoriButonAlani.addEventListener("keydown", function (event) {
+
+        if (event.key !== "Enter" && event.key !== " ") {
+            return;
+        }
+
+        const buton = event.target.closest(".kategori-kart");
+
+        if (buton && !buton.hidden) {
+            event.preventDefault();
+            buton.click();
+        }
+
+    });
+
+}
 
 
 // ==========================================
-// 8. ÜRÜNLERİ GÖSTER
+// 10. ÜRÜNLERİ GÖSTER
 // ==========================================
 
 function urunleriGoster(kategoriAdi) {
 
-    const liste = urunler[kategoriAdi] || [];
+    const liste = urunler.filter(function (urun) {
+        return urun.kategori_adi === kategoriAdi;
+    });
 
     urunAlani.innerHTML = "";
+
+    if (liste.length === 0) {
+
+        urunAlani.innerHTML = `
+            <div class="sepet-bos-alan">
+                <h3>Bu kategoride henüz ürün bulunmuyor.</h3>
+                <p>Diğer kategorilerimizi keşfedebilirsiniz.</p>
+            </div>
+        `;
+
+        return;
+    }
 
     liste.forEach(function (urun) {
 
         const kart = document.createElement("div");
-
         kart.className = "urun-kart";
 
+        const fotoAlani = urun.foto_url
+            ? `<img src="${guvenliMetin(urun.foto_url)}"
+                    alt="${guvenliMetin(urun.ad)}">`
+            : `<div class="urun-foto-yok">Fotoğraf bulunmuyor</div>`;
+
+        // ÜRÜNÜN ALERJEN BİLGİLERİNİ AYRIŞTIR
+        const urunAlerjenleri = typeof urun.alerjenler === "string"
+            ? urun.alerjenler
+                .split(",")
+                .map(function (alerjen) {
+                    return alerjen.trim().toLocaleLowerCase("tr-TR");
+                })
+                .filter(Boolean)
+            : [];
+
+        // MÜŞTERİNİN SEÇTİĞİ ALERJENLER
+        const secilenAlerjenler = musteriAlerjenleri.map(function (alerjen) {
+            return alerjen.trim().toLocaleLowerCase("tr-TR");
+        });
+
+        // EŞLEŞEN ALERJENLERİ BUL
+        const eslesenAlerjenler = urunAlerjenleri.filter(function (alerjen) {
+            return secilenAlerjenler.includes(alerjen);
+        });
+
+        // ÜRÜNÜN DURUMUNU BELİRLE
+        const alerjenBilgisiEksik = urunAlerjenleri.length === 0;
+
+        const tercihlerYuklenemedi = !alerjenTercihleriYuklendi;
+
+        const alerjenUyarisi = eslesenAlerjenler.length > 0;
+        // MÜŞTERİNİN SEÇTİĞİ ALERJENİ İÇEREN ÜRÜNÜ GİZLE
+if (alerjenUyarisi) {
+    return;
+}
+
+        let alerjenBilgisi = "";
+        let butonDurumu = "";
+        let butonMetni = "Sepete Ekle";
+
+        if (tercihlerYuklenemedi) {
+
+            alerjenBilgisi = `
+                <p class="alerjen-uyari">
+                    Alerjen tercihleriniz yüklenemedi.
+                    Lütfen sayfayı yenileyin.
+                </p>
+            `;
+
+            butonDurumu = "disabled";
+            butonMetni = "Şu anda eklenemiyor";
+
+        } else if (alerjenUyarisi) {
+
+            alerjenBilgisi = `
+                <p class="alerjen-uyari">
+                    Seçtiğiniz alerjenleri içeriyor:
+                    ${guvenliMetin(eslesenAlerjenler.join(", "))}
+                </p>
+            `;
+
+            butonDurumu = "disabled";
+            butonMetni = "Alerjen içeriyor";
+
+        } else if (alerjenBilgisiEksik) {
+
+            alerjenBilgisi = `
+                <p class="alerjen-uyari">
+                    Alerjen bilgisi belirtilmemiş.
+                    Personelden bilgi alınız.
+                </p>
+            `;
+
+            butonDurumu = "disabled";
+            butonMetni = "Bilgi bekleniyor";
+
+        } else {
+
+            alerjenBilgisi = `
+                <p class="alerjen-normal">
+                    Alerjenler:
+                    ${guvenliMetin(urun.alerjenler)}
+                </p>
+            `;
+        }
+
         kart.innerHTML = `
-            <img src="${urun.foto}" alt="${urun.ad}">
+            ${fotoAlani}
 
             <div class="urun-bilgi">
 
-                <h3>${urun.ad}</h3>
+                <h3>${guvenliMetin(urun.ad)}</h3>
 
-                <p>${urun.aciklama}</p>
+                ${alerjenBilgisi}
 
-                <span>${urun.fiyat} TL</span>
+                <span>${fiyatYaz(urun.fiyat)}</span>
 
-                <button class="sepete-ekle">
-                    Sepete Ekle
+                <button
+                    class="sepete-ekle"
+                    type="button"
+                    ${butonDurumu}>
+                    ${butonMetni}
                 </button>
 
             </div>
         `;
 
-        kart.querySelector(".sepete-ekle")
-            .addEventListener("click", function () {
+        const ekleButonu = kart.querySelector(".sepete-ekle");
 
+        if (!ekleButonu.disabled) {
+
+            ekleButonu.addEventListener("click", function () {
                 sepeteEkle(urun);
-
             });
+
+        }
 
         urunAlani.appendChild(kart);
 
@@ -214,15 +454,18 @@ function urunleriGoster(kategoriAdi) {
 
 
 // ==========================================
-// 9. SEPETE ÜRÜN EKLE
+// 11. SEPETE ÜRÜN EKLE
 // ==========================================
 
 function sepeteEkle(urun) {
 
+    if (onayliSiparis) {
+        alert("Onaylanmış siparişiniz tamamlandı. Yeni sipariş için sayfayı yenileyin.");
+        return;
+    }
+
     const mevcutUrun = sepet.find(function (item) {
-
-        return item.ad === urun.ad;
-
+        return item.id === urun.id;
     });
 
     if (mevcutUrun) {
@@ -233,9 +476,11 @@ function sepeteEkle(urun) {
 
         sepet.push({
 
+            id: urun.id,
             ad: urun.ad,
-            fiyat: urun.fiyat,
-            foto: urun.foto,
+            fiyat: Number(urun.fiyat),
+            foto: urun.foto_url,
+            alerjenler: urun.alerjenler,
             adet: 1
 
         });
@@ -248,7 +493,7 @@ function sepeteEkle(urun) {
 
 
 // ==========================================
-// 10. SEPETİ GÜNCELLE
+// 12. SEPETİ GÜNCELLE
 // ==========================================
 
 function sepetiGuncelle() {
@@ -264,7 +509,6 @@ function sepetiGuncelle() {
     });
 
     sepetAdet.textContent = toplamAdet;
-
     sepetToplam.textContent = fiyatYaz(genelToplam);
 
 
@@ -279,6 +523,10 @@ function sepetiGuncelle() {
             </div>
         `;
 
+        if (siparisiOnayla) {
+            siparisiOnayla.disabled = true;
+        }
+
         return;
 
     }
@@ -292,13 +540,18 @@ function sepetiGuncelle() {
 
         urunSatiri.className = "sepet-satir";
 
+        const fotoAlani = urun.foto
+            ? `<img src="${guvenliMetin(urun.foto)}"
+                    alt="${guvenliMetin(urun.ad)}">`
+            : "";
+
         urunSatiri.innerHTML = `
 
-            <img src="${urun.foto}" alt="${urun.ad}">
+            ${fotoAlani}
 
             <div class="sepet-satir-bilgi">
 
-                <h3>${urun.ad}</h3>
+                <h3>${guvenliMetin(urun.ad)}</h3>
 
                 <p>Birim fiyat: ${fiyatYaz(urun.fiyat)}</p>
 
@@ -311,17 +564,20 @@ function sepetiGuncelle() {
 
             <div class="sepet-satir-islem">
 
-                <button class="adet-azalt" data-index="${index}">
+                <button class="adet-azalt" data-index="${index}"
+                    ${onayliSiparis ? "disabled" : ""}>
                     −
                 </button>
 
                 <span>${urun.adet}</span>
 
-                <button class="adet-artir" data-index="${index}">
+                <button class="adet-artir" data-index="${index}"
+                    ${onayliSiparis ? "disabled" : ""}>
                     +
                 </button>
 
-                <button class="urun-sil" data-index="${index}">
+                <button class="urun-sil" data-index="${index}"
+                    ${onayliSiparis ? "disabled" : ""}>
                     ✕
                 </button>
 
@@ -337,6 +593,8 @@ function sepetiGuncelle() {
     document.querySelectorAll(".adet-azalt").forEach(function (buton) {
 
         buton.addEventListener("click", function () {
+
+            if (onayliSiparis) return;
 
             const index = Number(buton.dataset.index);
 
@@ -357,6 +615,8 @@ function sepetiGuncelle() {
 
         buton.addEventListener("click", function () {
 
+            if (onayliSiparis) return;
+
             const index = Number(buton.dataset.index);
 
             sepet[index].adet++;
@@ -372,6 +632,8 @@ function sepetiGuncelle() {
 
         buton.addEventListener("click", function () {
 
+            if (onayliSiparis) return;
+
             const index = Number(buton.dataset.index);
 
             sepet.splice(index, 1);
@@ -382,89 +644,238 @@ function sepetiGuncelle() {
 
     });
 
+
+    if (siparisiOnayla) {
+        siparisiOnayla.disabled = Boolean(onayliSiparis) || siparisOnaylaniyor;
+    }
+
 }
 
 
 // ==========================================
-// 11. SEPET SAYFASINI AÇ
+// 13. SEPET SAYFASINI AÇ
 // ==========================================
 
-sepetAc.addEventListener("click", function () {
+if (sepetAc) {
 
-    karsilamaEkrani.classList.add("gizli");
-    kategoriEkrani.classList.add("gizli");
-    urunEkrani.classList.add("gizli");
+    sepetAc.addEventListener("click", function () {
 
-    sepetEkrani.classList.remove("gizli");
+        karsilamaEkrani.classList.add("gizli");
+        kategoriEkrani.classList.add("gizli");
+        urunEkrani.classList.add("gizli");
 
-    document.body.classList.add("sepet-acik");
+        sepetEkrani.classList.remove("gizli");
 
-    window.scrollTo(0, 0);
+        document.body.classList.add("sepet-acik");
 
-    sepetiGuncelle();
+        window.scrollTo(0, 0);
 
-});
+        sepetiGuncelle();
 
+    });
 
-// ==========================================
-// 12. SEPETTEN ALIŞVERİŞE GERİ DÖN
-// ==========================================
-
-sepetGeriDon.addEventListener("click", function () {
-
-    sepetEkrani.classList.add("gizli");
-
-    kategoriEkrani.classList.remove("gizli");
-
-    document.body.classList.remove("sepet-acik");
-
-    window.scrollTo(0, 0);
-
-});
+}
 
 
 // ==========================================
-// 13. ÜRÜNLERDEN KATEGORİLERE GERİ DÖN
+// 14. SEPETTEN ALIŞVERİŞE GERİ DÖN
 // ==========================================
 
-geriDon.addEventListener("click", function () {
+if (sepetGeriDon) {
 
-    urunEkrani.classList.add("gizli");
+    sepetGeriDon.addEventListener("click", function () {
 
-    kategoriEkrani.classList.remove("gizli");
+        sepetEkrani.classList.add("gizli");
 
-    window.scrollTo(0, 0);
+        kategoriEkrani.classList.remove("gizli");
 
-});
+        document.body.classList.remove("sepet-acik");
 
+        window.scrollTo(0, 0);
 
-// ==========================================
-// 14. FİŞ OLUŞTUR
-// ==========================================
+    });
 
-fisOlustur.addEventListener("click", function () {
-
-    if (sepet.length === 0) {
-
-        alert("Fiş oluşturabilmek için sepetinize ürün eklemelisiniz.");
-
-        return;
-
-    }
-
-    // Yeni fiş numarası oluştur
-    siparisNumarasi =
-        "KAFE-" + Date.now().toString().slice(-8);
-
-    fisIcerikOlustur();
-
-    fisPenceresi.classList.remove("gizli");
-
-});
+}
 
 
 // ==========================================
-// 15. FİŞ İÇERİĞİNİ OLUŞTUR
+// 15. ÜRÜNLERDEN KATEGORİLERE GERİ DÖN
+// ==========================================
+
+if (geriDon) {
+
+    geriDon.addEventListener("click", function () {
+
+        urunEkrani.classList.add("gizli");
+
+        kategoriEkrani.classList.remove("gizli");
+
+        window.scrollTo(0, 0);
+
+    });
+
+}
+
+
+// ==========================================
+// 16. SEPETİ ONAYLA VE VERİTABANINA KAYDET
+// ==========================================
+
+if (siparisiOnayla) {
+
+    siparisiOnayla.addEventListener("click", async function () {
+
+        if (siparisOnaylaniyor || onayliSiparis) {
+            return;
+        }
+
+        if (sepet.length === 0) {
+            alert("Sepetiniz boş. Önce ürün eklemelisiniz.");
+            return;
+        }
+
+        if (!Number.isInteger(masaNo) || masaNo <= 0) {
+            alert("Masa numarası bulunamadı. Lütfen masanıza ait QR kodu okutun.");
+            return;
+        }
+
+        siparisOnaylaniyor = true;
+        siparisiOnayla.disabled = true;
+        siparisiOnayla.textContent = "Siparişiniz Kaydediliyor...";
+
+        try {
+
+            const cevap = await fetch("/api/siparis/onayla", {
+
+                method: "POST",
+
+                headers: {
+                    "Content-Type": "application/json"
+                },
+
+                body: JSON.stringify({
+
+                    masa_no: masaNo,
+
+                    urunler: sepet.map(function (urun) {
+
+                        return {
+                            id: urun.id,
+                            adet: urun.adet
+                        };
+
+                    })
+
+                })
+
+            });
+
+            const veri = await cevap.json();
+
+            if (!cevap.ok || !veri.basarili) {
+                throw new Error(veri.mesaj || "Sipariş kaydedilemedi.");
+            }
+
+            siparisNumarasi = veri.siparis_no;
+
+            onayliSiparis = veri;
+
+            // Fişte veritabanından gelen gerçek fiyatları kullan.
+            sepet = veri.urunler.map(function (urun) {
+
+                return {
+                    id: urun.id,
+                    ad: urun.ad,
+                    fiyat: Number(urun.birim_fiyat),
+                    adet: Number(urun.adet),
+                    araToplam: Number(urun.ara_toplam)
+                };
+
+            });
+
+            siparisiOnayla.classList.add("gizli");
+
+            fisOlustur.classList.remove("gizli");
+
+            sepetiGuncelle();
+
+// SİPARİŞ BAŞARI MESAJI
+const siparisMesaji = document.createElement("div");
+
+siparisMesaji.className = "siparis-basari-mesaji";
+
+siparisMesaji.innerHTML = `
+    <strong>✓ Siparişiniz başarıyla alındı!</strong>
+    <p>
+        Siparişiniz mutfağa iletildi.
+        Sipariş detaylarınızı görmek için fişinizi oluşturabilirsiniz.
+    </p>
+`;
+
+siparisMesaji.style.background = "#e8f5ed";
+siparisMesaji.style.color = "#193c30";
+siparisMesaji.style.border = "1px solid #b8dcc5";
+siparisMesaji.style.borderRadius = "12px";
+siparisMesaji.style.padding = "16px";
+siparisMesaji.style.margin = "15px 0";
+siparisMesaji.style.lineHeight = "1.6";
+
+siparisMesaji.querySelector("strong").style.display = "block";
+siparisMesaji.querySelector("p").style.margin = "6px 0 0";
+
+fisOlustur.parentElement.insertBefore(
+    siparisMesaji,
+    fisOlustur
+);
+
+            
+        } catch (hata) {
+
+            console.error("Sipariş onaylama hatası:", hata);
+
+            alert(hata.message || "Sipariş kaydedilirken hata oluştu.");
+
+            siparisiOnayla.disabled = false;
+            siparisiOnayla.textContent = "✓ Sepeti Onayla";
+
+        } finally {
+
+            siparisOnaylaniyor = false;
+
+        }
+
+    });
+
+}
+
+
+// ==========================================
+// 17. FİŞ OLUŞTUR
+// ==========================================
+
+if (fisOlustur) {
+
+    fisOlustur.addEventListener("click", function () {
+
+        if (!onayliSiparis) {
+
+            alert("Önce sepetinizi onaylamalısınız.");
+
+            return;
+
+        }
+
+        fisIcerikOlustur();
+
+        fisPenceresi.classList.remove("gizli");
+
+    });
+
+}
+
+
+// ==========================================
+// 18. FİŞ İÇERİĞİNİ OLUŞTUR
 // ==========================================
 
 function fisIcerikOlustur() {
@@ -478,21 +889,19 @@ function fisIcerikOlustur() {
         minute: "2-digit"
     });
 
-    let toplam = 0;
+    let toplam = Number(onayliSiparis.toplam_tutar);
 
     let urunSatirlari = "";
 
     sepet.forEach(function (urun) {
 
-        const araToplam = urun.fiyat * urun.adet;
-
-        toplam += araToplam;
+        const araToplam = Number(urun.araToplam);
 
         urunSatirlari += `
             <div class="fis-urun-satiri">
 
                 <div>
-                    <strong>${urun.ad}</strong>
+                    <strong>${guvenliMetin(urun.ad)}</strong>
                     <span>${urun.adet} adet × ${fiyatYaz(urun.fiyat)}</span>
                 </div>
 
@@ -524,7 +933,12 @@ function fisIcerikOlustur() {
 
             <p>
                 <span>Sipariş No:</span>
-                <strong>${siparisNumarasi}</strong>
+                <strong>${guvenliMetin(siparisNumarasi)}</strong>
+            </p>
+
+            <p>
+                <span>Masa No:</span>
+                <strong>${masaNo}</strong>
             </p>
 
             <p>
@@ -575,41 +989,62 @@ function fisIcerikOlustur() {
 
 
 // ==========================================
-// 16. FİŞ PENCERESİNİ KAPAT
+// 19. FİŞ PENCERESİNİ KAPAT
 // ==========================================
 
-fisKapat.addEventListener("click", function () {
+if (fisKapat) {
 
-    fisPenceresi.classList.add("gizli");
-
-});
-
-
-// Pencerenin dışına tıklanınca kapat
-fisPenceresi.addEventListener("click", function (event) {
-
-    if (event.target === fisPenceresi) {
+    fisKapat.addEventListener("click", function () {
 
         fisPenceresi.classList.add("gizli");
 
-    }
+    });
 
-});
+}
+
+
+if (fisPenceresi) {
+
+    fisPenceresi.addEventListener("click", function (event) {
+
+        if (event.target === fisPenceresi) {
+
+            fisPenceresi.classList.add("gizli");
+
+        }
+
+    });
+
+}
 
 
 // ==========================================
-// 17. FİŞİ YAZDIR / PDF KAYDET
+// 20. FİŞİ YAZDIR / PDF KAYDET
 // ==========================================
 
-fisYazdir.addEventListener("click", function () {
+if (fisYazdir) {
 
-    window.print();
+    fisYazdir.addEventListener("click", function () {
 
-});
+        window.print();
+
+    });
+
+}
 
 
 // ==========================================
-// 18. İLK AÇILIŞTA SEPETİ HAZIRLA
+// 21. İLK AÇILIŞTA
 // ==========================================
+
+if (fisOlustur) {
+    fisOlustur.classList.add("gizli");
+}
+
+if (siparisiOnayla) {
+    siparisiOnayla.classList.remove("gizli");
+}
 
 sepetiGuncelle();
+
+menuVerileriniYukle();

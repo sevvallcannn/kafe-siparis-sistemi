@@ -33,9 +33,14 @@
         <div class="hero-katman"></div>
 
         <div class="hero-icerik">
-            <span class="hero-etiket">
-                KAHVENİN EN GÜZEL HALİ
-            </span>
+
+    <span class="hero-etiket">
+        MERHABA, {{ musteri_ad }}! ☕
+    </span>
+
+    <span class="hero-etiket">
+        MASA {{ masa_no }} · KAHVENİN EN GÜZEL HALİ
+    </span>
 
             <h2>
                 Her yudumda<br>
@@ -141,25 +146,32 @@
             <div id="sepetListe" class="sepet-liste">
             </div>
 
-            <!-- GENEL TOPLAM VE FİŞ BUTONU -->
-            <div class="sepet-ozet">
+           <!-- GENEL TOPLAM VE SİPARİŞ BUTONLARI -->
+<div class="sepet-ozet">
 
-                <div class="sepet-ozet-satir">
-                    <span>Genel Toplam</span>
+    <div class="sepet-ozet-satir">
+        <span>Genel Toplam</span>
 
-                    <strong id="sepetToplam">
-                        0,00 TL
-                    </strong>
-                </div>
+        <strong id="sepetToplam">
+            0,00 TL
+        </strong>
+    </div>
 
-                <!-- FİŞ OLUŞTUR BUTONU -->
-                <button type="button"
-                        id="fisOlustur"
-                        class="fis-olustur">
-                    🧾 Fiş Oluştur
-                </button>
+    <!-- ÖNCE SİPARİŞİ ONAYLA -->
+    <button type="button"
+            id="siparisiOnayla"
+            class="fis-olustur">
+        ✓ Sepeti Onayla
+    </button>
 
-            </div>
+    <!-- ONAYDAN SONRA GÖRÜNECEK -->
+    <button type="button"
+            id="fisOlustur"
+            class="fis-olustur gizli">
+        🧾 Fiş Oluştur
+    </button>
+
+</div>
 
         </div>
 
@@ -206,7 +218,12 @@
 
 
     <!-- JAVASCRIPT -->
-    <script src="{{ url_for('static', filename='js/menu.js') }}"></script>
+   <!-- MASA NUMARASINI JAVASCRIPT'E AKTAR -->
+<script>
+    window.MASA_NO = {{ masa_no | tojson }};
+</script>
 
+<!-- JAVASCRIPT -->
+<script src="{{ url_for('static', filename='js/menu.js') }}"></script>
 </body>
 </html>

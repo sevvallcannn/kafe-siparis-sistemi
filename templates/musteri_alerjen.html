@@ -1,0 +1,255 @@
+
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Beslenme Tercihlerim</title>
+
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 25px;
+            font-family: Arial, sans-serif;
+            background: #f5f1e9;
+        }
+
+        .alerjen-karti {
+            width: 100%;
+            max-width: 550px;
+            background: white;
+            padding: 35px;
+            border-radius: 22px;
+            box-shadow: 0 10px 35px rgba(25, 60, 48, 0.12);
+        }
+
+        h1 {
+            color: #193c30;
+            text-align: center;
+            margin-bottom: 12px;
+        }
+
+        .aciklama {
+            color: #777;
+            text-align: center;
+            line-height: 1.6;
+            margin-bottom: 25px;
+        }
+
+        .alerjen-listesi {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 12px;
+        }
+
+        .alerjen-secim {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 15px 12px;
+            border: 1px solid #e5e1d8;
+            border-radius: 12px;
+            color: #193c30;
+            cursor: pointer;
+            background: #fff;
+        }
+
+        .alerjen-secim:has(input:checked) {
+            background: #e9f1eb;
+            border-color: #193c30;
+        }
+
+        .alerjen-secim input {
+            width: 17px;
+            height: 17px;
+            accent-color: #193c30;
+        }
+
+        button {
+            width: 100%;
+            padding: 15px;
+            margin-top: 25px;
+            border: none;
+            border-radius: 12px;
+            background: #193c30;
+            color: white;
+            font-size: 16px;
+            font-weight: bold;
+            cursor: pointer;
+        }
+
+        button:hover {
+            background: #285944;
+        }
+
+        .uyari {
+            margin-top: 18px;
+            padding: 13px;
+            background: #fff5e8;
+            color: #805b32;
+            border-radius: 10px;
+            font-size: 13px;
+            line-height: 1.5;
+        }
+
+        .alerjen-buton {
+            display: block;
+            width: 100%;
+            padding: 14px;
+            margin-top: 12px;
+            border: none;
+            border-radius: 12px;
+            background: #193c30;
+            color: white;
+            font-size: 16px;
+            font-weight: bold;
+            text-align: center;
+            text-decoration: none;
+            cursor: pointer;
+        }
+
+        .alerjen-buton:hover {
+            background: #285542;
+        }
+
+        .kayit-mesaji {
+            background: #e1f5e9;
+            color: #206b42;
+            padding: 13px;
+            border-radius: 10px;
+            text-align: center;
+            font-weight: bold;
+            margin-bottom: 15px;
+        }
+
+        /* Yeni üyelik başarı bildirimi */
+        .toast-bildirimi {
+            position: fixed;
+            top: 25px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: #193c30;
+            color: white;
+            padding: 15px 25px;
+            border-radius: 12px;
+            box-shadow: 0 5px 20px rgba(0, 0, 0, 0.18);
+            z-index: 9999;
+            font-weight: bold;
+            text-align: center;
+            width: max-content;
+            max-width: calc(100% - 30px);
+            animation: toastAnimasyonu 4s forwards;
+        }
+
+        @keyframes toastAnimasyonu {
+            0% {
+                opacity: 0;
+                top: 0;
+            }
+
+            10% {
+                opacity: 1;
+                top: 25px;
+            }
+
+            80% {
+                opacity: 1;
+                top: 25px;
+            }
+
+            100% {
+                opacity: 0;
+                top: 0;
+                visibility: hidden;
+            }
+        }
+
+        @media (max-width: 420px) {
+            .alerjen-listesi {
+                grid-template-columns: 1fr;
+            }
+
+            .alerjen-karti {
+                padding: 25px 20px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    {% if kayit_basarili %}
+    <div class="toast-bildirimi">
+        ✓ Kaydınız başarıyla oluşturuldu!
+    </div>
+    {% endif %}
+
+    <div class="alerjen-karti">
+
+        <h1>Beslenme Tercihlerim ☕</h1>
+
+        <p class="aciklama">
+            Alerjiniz veya tüketmek istemediğiniz
+            içerikleri seçin. Size uygun ürünleri
+            göstermemize yardımcı olacak.
+        </p>
+
+        <form method="POST">
+
+            <div class="alerjen-listesi">
+
+                {% for alerjen in alerjenler %}
+
+                <label class="alerjen-secim">
+
+                    <input
+                        type="checkbox"
+                        name="alerjenler"
+                        value="{{ alerjen.id }}"
+                        {% if alerjen.id in secili_alerjenler %}checked{% endif %}
+                    >
+
+                    <span>{{ alerjen.ad }}</span>
+
+                </label>
+
+                {% endfor %}
+
+            </div>
+
+            {% if kaydedildi %}
+            <div class="kayit-mesaji">
+                ✓ Tercihleriniz başarıyla kaydedildi!
+            </div>
+            {% endif %}
+
+            <button type="submit" class="alerjen-buton">
+                Tercihlerimi Kaydet
+            </button>
+
+            <a href="/menu" class="alerjen-buton">
+                Menüye Geç
+            </a>
+
+        </form>
+
+        <div class="uyari">
+            Önemli: Bu tercihler tek başına ürünlerin
+            alerjen içermediğini veya çapraz bulaşma
+            olmadığını garanti etmez. Sipariş öncesinde
+            ürün içeriğini kafe personeliyle doğrulayın.
+        </div>
+
+    </div>
+
+</body>
+</html>
