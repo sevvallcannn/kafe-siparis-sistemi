@@ -1,9 +1,11 @@
 <!DOCTYPE html>
 <html lang="tr">
+
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Kafe | Dijital Menü</title>
+
+    <title>Bean &amp; Co. | Dijital Menü</title>
 
     <link rel="stylesheet"
           href="{{ url_for('static', filename='css/menu.css') }}">
@@ -11,36 +13,54 @@
 
 <body>
 
-    <!-- ÜST MENÜ -->
+    <!-- =========================================
+         ÜST MENÜ
+    ========================================== -->
+
     <header class="ust-menu">
+
         <div class="logo">
             <span>☕</span>
+
             <div>
-                <h1>KAFE</h1>
-                <p>Bir fincan mutluluk</p>
+                <h1>Bean &amp; Co.</h1>
+                <p>COFFEE MANAGEMENT</p>
             </div>
         </div>
 
-        <button class="sepet-butonu" id="sepetAc">
-            🛒 Sepetim (<span id="sepetAdet">0</span>)
-        </button>
+        <div class="ust-menu-butonlar">
+
+            <a href="{{ url_for('musteri_alerjen', donus='menu') }}"
+               class="alerjilerim-butonu">
+                ♡ Alerjilerim
+            </a>
+
+            <button class="sepet-butonu" id="sepetAc">
+                🛒 Sepetim (<span id="sepetAdet">0</span>)
+            </button>
+
+        </div>
+
     </header>
 
 
-    <!-- 1. KARŞILAMA EKRANI -->
+    <!-- =========================================
+         1. KARŞILAMA EKRANI
+    ========================================== -->
+
     <section id="karsilamaEkrani" class="hero">
 
         <div class="hero-katman"></div>
 
         <div class="hero-icerik">
 
-    <span class="hero-etiket">
-        MERHABA, {{ musteri_ad }}! ☕
-    </span>
+            <span class="hero-etiket">
+                MERHABA, {{ musteri_ad }}! ☕
+            </span>
 
-    <span class="hero-etiket">
-        MASA {{ masa_no }} · KAHVENİN EN GÜZEL HALİ
-    </span>
+            <span class="hero-etiket">
+                MASA {{ masa_no }} · KAHVENİN EN GÜZEL HALİ
+            </span>
 
             <h2>
                 Her yudumda<br>
@@ -55,6 +75,7 @@
             <button id="menuKesfet" class="menu-kesfet">
                 MENÜYÜ KEŞFET →
             </button>
+
         </div>
 
         <div class="hero-alt-yazi">
@@ -64,52 +85,94 @@
     </section>
 
 
-    <!-- 2. KATEGORİ EKRANI -->
+    <!-- =========================================
+         2. KATEGORİ EKRANI
+    ========================================== -->
+
     <main id="kategoriEkrani" class="sayfa gizli">
 
         <section class="sayfa-baslik">
+
             <span>LEZZETLERİMİZ</span>
+
             <h2>Menümüzü Keşfedin</h2>
+
             <p>
                 Canınız ne istiyorsa, sizi bekleyen bir lezzet var.
             </p>
+
         </section>
 
         <section class="kategori-alani">
 
-            <button class="kategori-kart" data-kategori="Sıcak Kahveler">
+            <button class="kategori-kart"
+                    data-kategori="Sıcak Kahveler">
+
                 <img src="https://images.unsplash.com/photo-1509042239860-f550ce710b93?w=800"
                      alt="Sıcak kahve">
+
                 <span class="kategori-katman"></span>
-                <span class="kategori-yazi">☕ Sıcak Kahveler</span>
+
+                <span class="kategori-yazi">
+                    ☕ Sıcak Kahveler
+                </span>
+
             </button>
 
-            <button class="kategori-kart" data-kategori="Soğuk Kahveler">
+
+            <button class="kategori-kart"
+                    data-kategori="Soğuk Kahveler">
+
                 <img src="https://images.unsplash.com/photo-1461023058943-07fcbe16d735?w=800"
                      alt="Soğuk kahve">
+
                 <span class="kategori-katman"></span>
-                <span class="kategori-yazi">🧊 Soğuk Kahveler</span>
+
+                <span class="kategori-yazi">
+                    🧊 Soğuk Kahveler
+                </span>
+
             </button>
 
-            <button class="kategori-kart" data-kategori="Tatlılar">
+
+            <button class="kategori-kart"
+                    data-kategori="Tatlılar">
+
                 <img src="https://images.unsplash.com/photo-1578985545062-69928b1d9587?w=800"
                      alt="Çikolatalı tatlı">
+
                 <span class="kategori-katman"></span>
-                <span class="kategori-yazi">🍰 Tatlılar</span>
+
+                <span class="kategori-yazi">
+                    🍰 Tatlılar
+                </span>
+
             </button>
 
-            <button class="kategori-kart" data-kategori="Dondurmalar">
+
+            <button class="kategori-kart"
+                    data-kategori="Dondurmalar">
+
                 <img src="https://images.unsplash.com/photo-1501446529957-6226bd447c46?w=800"
                      alt="Dondurma">
+
                 <span class="kategori-katman"></span>
-                <span class="kategori-yazi">🍨 Dondurmalar</span>
+
+                <span class="kategori-yazi">
+                    🍨 Dondurmalar
+                </span>
+
             </button>
 
         </section>
+
     </main>
 
 
-    <!-- 3. ÜRÜNLER EKRANI -->
+    <!-- =========================================
+         3. ÜRÜNLER EKRANI
+    ========================================== -->
+
     <main id="urunEkrani" class="sayfa gizli">
 
         <button id="geriDon" class="geri-buton">
@@ -117,9 +180,15 @@
         </button>
 
         <section class="sayfa-baslik">
+
             <span>MENÜMÜZ</span>
+
             <h2 id="seciliKategori">Ürünler</h2>
-            <p>Lezzetlerimizi keşfedin.</p>
+
+            <p>
+                Lezzetlerimizi keşfedin.
+            </p>
+
         </section>
 
         <section id="urunAlani" class="urun-alani">
@@ -128,7 +197,10 @@
     </main>
 
 
-    <!-- 4. AYRI SEPET SAYFASI -->
+    <!-- =========================================
+         4. AYRI SEPET SAYFASI
+    ========================================== -->
+
     <main id="sepetEkrani" class="sayfa gizli sepet-sayfa">
 
         <div class="sepet-sayfa-icerik">
@@ -138,59 +210,141 @@
             </button>
 
             <section class="sepet-sayfa-baslik">
+
                 <span>ALIŞVERİŞİNİZ</span>
+
                 <h2>Alışveriş Sepetim</h2>
-                <p>Siparişinizi gözden geçirin.</p>
+
+                <p>
+                    Siparişinizi gözden geçirin.
+                </p>
+
             </section>
 
             <div id="sepetListe" class="sepet-liste">
             </div>
 
-           <!-- GENEL TOPLAM VE SİPARİŞ BUTONLARI -->
-<div class="sepet-ozet">
+            <div class="sepet-ozet">
 
-    <div class="sepet-ozet-satir">
-        <span>Genel Toplam</span>
+                <div class="sepet-ozet-satir">
 
-        <strong id="sepetToplam">
-            0,00 TL
-        </strong>
-    </div>
+                    <span>Genel Toplam</span>
 
-    <!-- ÖNCE SİPARİŞİ ONAYLA -->
-    <button type="button"
-            id="siparisiOnayla"
-            class="fis-olustur">
-        ✓ Sepeti Onayla
-    </button>
+                    <strong id="sepetToplam">
+                        0,00 TL
+                    </strong>
 
-    <!-- ONAYDAN SONRA GÖRÜNECEK -->
-    <button type="button"
-            id="fisOlustur"
-            class="fis-olustur gizli">
-        🧾 Fiş Oluştur
-    </button>
+                </div>
 
-</div>
+                <button type="button"
+                        id="siparisiOnayla"
+                        class="fis-olustur">
+
+                    ✓ Sepeti Onayla
+
+                </button>
+
+                <button type="button"
+                        id="fisOlustur"
+                        class="fis-olustur gizli">
+
+                    🧾 Fiş Oluştur
+
+                </button>
+
+            </div>
 
         </div>
 
     </main>
 
 
-    <!-- 5. FİŞ PENCERESİ -->
+    <!-- =========================================
+         5. ÜRÜN SEÇENEKLERİ PENCERESİ
+    ========================================== -->
+
+    <div id="urunSecenekPenceresi"
+         class="urun-secenek-arka-plan gizli">
+
+        <div class="urun-secenek-pencere">
+
+            <div class="urun-secenek-baslik">
+
+                <div>
+
+                    <span>ÜRÜN TERCİHLERİ</span>
+
+                    <h2 id="secenekUrunAdi">
+                        Ürün Seçenekleri
+                    </h2>
+
+                    <p id="secenekUrunFiyati">
+                        0,00 TL
+                    </p>
+
+                </div>
+
+                <button type="button"
+                        id="secenekKapat"
+                        class="secenek-kapat">
+
+                    ✕
+
+                </button>
+
+            </div>
+
+            <div id="urunSecenekIcerik"
+                 class="urun-secenek-icerik">
+            </div>
+
+            <div class="urun-secenek-alt">
+
+                <div class="secenek-toplam-alani">
+
+                    <span>Toplam Birim Fiyat</span>
+
+                    <strong id="secenekToplamFiyat">
+                        0,00 TL
+                    </strong>
+
+                </div>
+
+                <button type="button"
+                        id="secenekSepeteEkle"
+                        class="secenek-sepete-ekle">
+
+                    🛒 Sepete Ekle
+
+                </button>
+
+            </div>
+
+        </div>
+
+    </div>
+
+
+    <!-- =========================================
+         6. FİŞ PENCERESİ
+    ========================================== -->
+
     <div id="fisPenceresi" class="fis-arka-plan gizli">
 
         <div class="fis-pencere">
 
             <div class="fis-pencere-baslik">
+
                 <h2>🧾 Sipariş Fişiniz</h2>
 
                 <button type="button"
                         id="fisKapat"
                         class="fis-kapat">
+
                     ✕
+
                 </button>
+
             </div>
 
             <div id="fisIcerik" class="fis-icerik">
@@ -201,7 +355,9 @@
                 <button type="button"
                         id="fisYazdir"
                         class="fis-yazdir">
+
                     🖨️ Fişi Yazdır / PDF Kaydet
+
                 </button>
 
             </div>
@@ -211,19 +367,30 @@
     </div>
 
 
-    <!-- ALT BİLGİ -->
+    <!-- =========================================
+         ALT BİLGİ
+    ========================================== -->
+
     <footer>
-        <p>© 2026 KAFE | Tüm hakları saklıdır.</p>
+        <p>
+            © 2026 Bean &amp; Co. | Tüm hakları saklıdır.
+        </p>
     </footer>
 
 
-    <!-- JAVASCRIPT -->
-   <!-- MASA NUMARASINI JAVASCRIPT'E AKTAR -->
-<script>
-    window.MASA_NO = {{ masa_no | tojson }};
-</script>
+    <!-- =========================================
+         MASA NUMARASINI JAVASCRIPT'E AKTAR
+    ========================================== -->
 
-<!-- JAVASCRIPT -->
-<script src="{{ url_for('static', filename='js/menu.js') }}"></script>
+    <script>
+        window.MASA_NO = {{ masa_no | tojson }};
+    </script>
+
+
+    <!-- JAVASCRIPT -->
+
+    <script src="{{ url_for('static', filename='js/menu.js') }}"></script>
+
 </body>
+
 </html>

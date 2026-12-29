@@ -131,7 +131,6 @@
             margin-bottom: 15px;
         }
 
-        /* Yeni üyelik başarı bildirimi */
         .toast-bildirimi {
             position: fixed;
             top: 25px;
@@ -204,6 +203,10 @@
         </p>
 
         <form method="POST">
+
+            {% if session.get("alerjen_menuye_don") %}
+            <input type="hidden" name="donus" value="menu">
+            {% endif %}
 
             <div class="alerjen-listesi">
 
