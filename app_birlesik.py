@@ -132,6 +132,20 @@ def veritabani_olustur():
                 ON DELETE CASCADE
         )
     """)
+        # SİPARİŞ ÜRÜN SEÇENEKLERİ TABLOSU
+    cursor.execute("""
+        CREATE TABLE IF NOT EXISTS siparis_urun_secenekleri (
+            id INTEGER PRIMARY KEY AUTOINCREMENT,
+            siparis_urun_id INTEGER NOT NULL,
+            grup_adi TEXT NOT NULL,
+            secenek_adi TEXT NOT NULL,
+            fiyat_farki REAL NOT NULL DEFAULT 0,
+
+            FOREIGN KEY (siparis_urun_id)
+                REFERENCES siparis_urunleri(id)
+                ON DELETE CASCADE
+        )
+    """)
 
     # MÜŞTERİLER TABLOSU
     cursor.execute("""
@@ -1126,7 +1140,6 @@ def urun_secenekleri_api(urun_id):
 @app.route("/api/siparis/onayla", methods=["POST"])
 def siparis_onayla():
 
-    # MÜŞTERİ GİRİŞ KONTROLÜ
     musteri_id = session.get("musteri_id")
 
     if not musteri_id:
@@ -1146,7 +1159,6 @@ def siparis_onayla():
     masa_no = session.get("masa_no")
     urunler = veri.get("urunler")
 
-    # MASA NUMARASI KONTROLÜ
     try:
         if isinstance(masa_no, bool):
             raise ValueError
@@ -1162,21 +1174,19 @@ def siparis_onayla():
             "mesaj": "Geçerli bir masa numarası bulunamadı."
         }), 400
 
-    # SEPET KONTROLÜ
-    if not isinstance(urunler, list) or len(urunler) == 0:
+    if not isinstance(urunler, list) or not urunler:
         return jsonify({
             "basarili": False,
             "mesaj": "Sepetiniz boş."
         }), 400
 
-    # AYNI ÜRÜNLERİ BİRLEŞTİR
-    urun_adetleri = {}
-
+    # SEPET BİLGİLERİNİ KONTROL ET
     try:
         for urun in urunler:
 
             urun_id = urun.get("id")
             adet = urun.get("adet")
+            secenekler = urun.get("secenekler", [])
 
             if isinstance(urun_id, bool) or isinstance(adet, bool):
                 raise ValueError
@@ -1187,17 +1197,37 @@ def siparis_onayla():
             if urun_id <= 0 or adet <= 0 or adet > 99:
                 raise ValueError
 
-            urun_adetleri[urun_id] = (
-                urun_adetleri.get(urun_id, 0) + adet
-            )
-
-            if urun_adetleri[urun_id] > 99:
+            if not isinstance(secenekler, list):
                 raise ValueError
+
+            if len(secenekler) > 30:
+                raise ValueError
+
+            secenek_idleri = []
+
+            for secenek_id in secenekler:
+
+                if isinstance(secenek_id, bool):
+                    raise ValueError
+
+                secenek_id = int(secenek_id)
+
+                if secenek_id <= 0:
+                    raise ValueError
+
+                secenek_idleri.append(secenek_id)
+
+            if len(secenek_idleri) != len(set(secenek_idleri)):
+                raise ValueError
+
+            urun["id"] = urun_id
+            urun["adet"] = adet
+            urun["secenekler"] = secenek_idleri
 
     except (ValueError, TypeError, AttributeError):
         return jsonify({
             "basarili": False,
-            "mesaj": "Ürün veya adet bilgisi geçersiz."
+            "mesaj": "Ürün veya seçenek bilgisi geçersiz."
         }), 400
 
     baglanti = veritabani_baglantisi()
@@ -1205,7 +1235,7 @@ def siparis_onayla():
     try:
         cursor = baglanti.cursor()
 
-        # MÜŞTERİNİN ALERJEN TERCİHLERİNİ AL
+        # MÜŞTERİNİN ALERJEN TERCİHLERİ
         cursor.execute("""
             SELECT a.ad
             FROM musteri_alerjenleri ma
@@ -1222,8 +1252,14 @@ def siparis_onayla():
         siparis_urunleri = []
         toplam_tutar = 0
 
-        # ÜRÜN VE FİYATLARI VERİTABANINDAN AL
-        for urun_id, adet in urun_adetleri.items():
+        # HER SEPET SATIRINI AYRI AYRI İŞLE
+        for sepet_urunu in urunler:
+
+            urun_id = sepet_urunu["id"]
+            adet = sepet_urunu["adet"]
+            secenek_idleri = sepet_urunu["secenekler"]
+            print("GELEN SEÇENEK ID'LERİ:", secenek_idleri)
+
 
             cursor.execute("""
                 SELECT id, ad, fiyat, alerjenler
@@ -1246,21 +1282,99 @@ def siparis_onayla():
                 if a.strip()
             }
 
-            eslesen_alerjenler = (
-                musteri_alerjenleri.intersection(urun_alerjenleri)
-            )
-
-            if eslesen_alerjenler:
+            if musteri_alerjenleri.intersection(urun_alerjenleri):
                 return jsonify({
                     "basarili": False,
                     "mesaj": (
-                        f"{urun['ad']} ürünü seçtiğiniz "
-                        "alerjenlerden birini içeriyor. "
-                        "Bu ürün siparişe eklenemez."
+                        f"{urun['ad']} ürününü seçtiğiniz "
+                        "alerjenlerden biri içeriyor."
                     )
                 }), 400
 
+            # ÜRÜNÜN SEÇENEK GRUPLARINI AL
+            cursor.execute("""
+                SELECT id, ad, secim_tipi, zorunlu
+                FROM secenek_gruplari
+                WHERE urun_id = ?
+            """, (urun_id,))
+
+            gruplar = cursor.fetchall()
+
+            # SEÇİLEN SEÇENEKLERİ VERİTABANINDAN AL
+            secilen_secenekler = []
+
+            if secenek_idleri:
+
+                placeholders = ",".join(
+                    "?" for _ in secenek_idleri
+                )
+
+                cursor.execute(f"""
+                    SELECT
+                        us.id,
+                        us.ad,
+                        us.fiyat_farki,
+                        sg.id AS grup_id,
+                        sg.ad AS grup_adi,
+                        sg.secim_tipi
+                    FROM urun_secenekleri us
+                    INNER JOIN secenek_gruplari sg
+                        ON sg.id = us.grup_id
+                    WHERE us.id IN ({placeholders})
+                    AND sg.urun_id = ?
+                """, (*secenek_idleri, urun_id))
+
+                secilen_secenekler = cursor.fetchall()
+                print("VERİTABANINDAN GELEN SEÇENEKLER:", [dict(s) for s in secilen_secenekler])
+
+            # SEÇENEKLERİN GEÇERLİLİĞİNİ KONTROL ET
+            if len(secilen_secenekler) != len(secenek_idleri):
+                return jsonify({
+                    "basarili": False,
+                    "mesaj": "Geçersiz ürün seçeneği bulundu."
+                }), 400
+
+            secim_gruplari = {}
+
+            for secenek in secilen_secenekler:
+
+                grup_id = secenek["grup_id"]
+
+                secim_gruplari[grup_id] = (
+                    secim_gruplari.get(grup_id, 0) + 1
+                )
+
+            for grup in gruplar:
+
+                grup_id = grup["id"]
+                secim_sayisi = secim_gruplari.get(grup_id, 0)
+
+                if grup["zorunlu"] and secim_sayisi == 0:
+                    return jsonify({
+                        "basarili": False,
+                        "mesaj": (
+                            f"{grup['ad']} seçeneğini "
+                            "belirtmelisiniz."
+                        )
+                    }), 400
+
+                if grup["secim_tipi"] == "tek" and secim_sayisi > 1:
+                    return jsonify({
+                        "basarili": False,
+                        "mesaj": (
+                            f"{grup['ad']} grubundan "
+                            "yalnızca bir seçenek seçebilirsiniz."
+                        )
+                    }), 400
+
+            # FİYATLARI HESAPLA
             birim_fiyat = float(urun["fiyat"])
+
+            for secenek in secilen_secenekler:
+                birim_fiyat += float(secenek["fiyat_farki"])
+
+            birim_fiyat = round(birim_fiyat, 2)
+
             ara_toplam = round(birim_fiyat * adet, 2)
 
             toplam_tutar += ara_toplam
@@ -1270,7 +1384,16 @@ def siparis_onayla():
                 "ad": urun["ad"],
                 "birim_fiyat": birim_fiyat,
                 "adet": adet,
-                "ara_toplam": ara_toplam
+                "ara_toplam": ara_toplam,
+                "secenekler": [
+                    {
+                        "id": s["id"],
+                        "ad": s["ad"],
+                        "grup_adi": s["grup_adi"],
+                        "fiyat_farki": float(s["fiyat_farki"])
+                    }
+                    for s in secilen_secenekler
+                ]
             })
 
         toplam_tutar = round(toplam_tutar, 2)
@@ -1294,7 +1417,7 @@ def siparis_onayla():
 
             siparis_id = cursor.lastrowid
 
-            # SİPARİŞİN ÜRÜNLERİNİ KAYDET
+            # SİPARİŞ ÜRÜNLERİNİ VE SEÇENEKLERİNİ KAYDET
             for urun in siparis_urunleri:
 
                 cursor.execute("""
@@ -1316,6 +1439,26 @@ def siparis_onayla():
                     urun["adet"],
                     urun["ara_toplam"]
                 ))
+
+                siparis_urun_id = cursor.lastrowid
+
+                for secenek in urun["secenekler"]:
+
+                    cursor.execute("""
+                        INSERT INTO siparis_urun_secenekleri
+                        (
+                            siparis_urun_id,
+                            grup_adi,
+                            secenek_adi,
+                            fiyat_farki
+                        )
+                        VALUES (?, ?, ?, ?)
+                    """, (
+                        siparis_urun_id,
+                        secenek["grup_adi"],
+                        secenek["ad"],
+                        secenek["fiyat_farki"]
+                    ))
 
         return jsonify({
             "basarili": True,
@@ -1667,7 +1810,123 @@ def menu_verileri():
     finally:
         baglanti.close()
 
+# ==================================================
+# BARISTA PANELİ
+# ==================================================
 
+@app.route("/barista")
+def barista_paneli():
+    return render_template("barista.html")
+# ==================================================
+# BARISTA - AKTIF SIPARISLERI GETIR
+# ==================================================
+
+
+# ==================================================
+# BARISTA - SIPARIS DURUMU GUNCELLE
+# ==================================================
+
+@app.route("/api/barista/siparis-durum/<int:siparis_id>", methods=["POST"])
+def barista_siparis_durum_guncelle(siparis_id):
+
+    veri = request.get_json()
+    yeni_durum = veri.get("durum")
+
+    izin_verilen_durumlar = [
+        "Hazırlanıyor",
+        "Hazır",
+        "Teslim Edildi"
+    ]
+
+    if yeni_durum not in izin_verilen_durumlar:
+        return jsonify({
+            "basarili": False,
+            "mesaj": "Geçersiz sipariş durumu."
+        }), 400
+
+    baglanti = veritabani_baglantisi()
+
+    try:
+        cursor = baglanti.cursor()
+
+        cursor.execute("""
+            UPDATE siparisler
+            SET durum = ?
+            WHERE id = ?
+        """, (yeni_durum, siparis_id))
+
+        if cursor.rowcount == 0:
+            return jsonify({
+                "basarili": False,
+                "mesaj": "Sipariş bulunamadı."
+            }), 404
+
+        baglanti.commit()
+
+        return jsonify({
+            "basarili": True,
+            "mesaj": "Sipariş durumu güncellendi."
+        })
+
+    finally:
+        baglanti.close()
+@app.route("/api/barista/siparisler")
+def barista_siparisleri():
+
+    baglanti = veritabani_baglantisi()
+
+    try:
+        cursor = baglanti.cursor()
+
+        cursor.execute("""
+            SELECT *
+            FROM siparisler
+            WHERE durum != 'Teslim Edildi'
+            ORDER BY id DESC
+        """)
+
+        siparisler = []
+
+        for siparis in cursor.fetchall():
+
+            siparis_verisi = dict(siparis)
+
+            cursor.execute("""
+                SELECT *
+                FROM siparis_urunleri
+                WHERE siparis_id = ?
+            """, (siparis["id"],))
+
+            urunler = []
+
+            for urun in cursor.fetchall():
+
+                urun_verisi = dict(urun)
+
+                cursor.execute("""
+                    SELECT grup_adi, secenek_adi, fiyat_farki
+                    FROM siparis_urun_secenekleri
+                    WHERE siparis_urun_id = ?
+                """, (urun["id"],))
+
+                urun_verisi["secenekler"] = [
+                    dict(secenek)
+                    for secenek in cursor.fetchall()
+                ]
+
+                urunler.append(urun_verisi)
+
+            siparis_verisi["urunler"] = urunler
+
+            siparisler.append(siparis_verisi)
+
+        return jsonify({
+            "basarili": True,
+            "siparisler": siparisler
+        })
+
+    finally:
+        baglanti.close()
 # --------------------------------------------------
 # UYGULAMAYI BAŞLAT
 # --------------------------------------------------

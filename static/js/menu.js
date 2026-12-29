@@ -502,122 +502,104 @@ function urunleriGoster(kategoriAdi) {
 // 12. ÜRÜN SEÇENEKLERİNİ AÇ
 // ==========================================
 
-function urunSecenekleriniAc(urun) {
+async function urunSecenekleriniAc(urun) {
 
     if (onayliSiparis) {
-
-        alert(
-            "Onaylanmış siparişiniz tamamlandı. " +
-            "Yeni sipariş için sayfayı yenileyin."
-        );
-
+        alert("Onaylanmış siparişiniz tamamlandı. Yeni sipariş için sayfayı yenileyin.");
         return;
-
     }
-
 
     secilenUrun = urun;
 
     secenekUrunAdi.textContent = urun.ad;
+    secenekUrunFiyati.textContent = "Ürün fiyatı: " + fiyatYaz(urun.fiyat);
 
-    secenekUrunFiyati.textContent =
-        "Ürün fiyatı: " + fiyatYaz(urun.fiyat);
-
-
-    urunSecenekIcerik.innerHTML = "";
-
-
-    const gruplar = urun.gruplar || [];
-
-
-    if (gruplar.length === 0) {
-
-        urunSecenekIcerik.innerHTML = `
-            <p>Bu ürün için ek seçenek bulunmuyor.</p>
-        `;
-
-    } else {
-
-        gruplar.forEach(function (grup) {
-
-            const grupAlani = document.createElement("div");
-
-            grupAlani.className = "secenek-grup";
-
-
-            const zorunluMu = Number(grup.zorunlu) === 1;
-
-            const cokluMu = grup.secim_tipi === "coklu";
-
-
-            grupAlani.innerHTML = `
-
-                <div class="secenek-grup-baslik">
-
-                    <h3>${guvenliMetin(grup.ad)}</h3>
-
-                    <span>
-                        ${zorunluMu ? "Zorunlu seçim" : "İsteğe bağlı"}
-                    </span>
-
-                </div>
-
-                <div class="secenekler-listesi">
-
-                    ${(grup.secenekler || []).map(function (secenek) {
-
-                        const ekUcret = Number(secenek.fiyat_farki || 0);
-
-                        return `
-
-                            <label class="secenek-satiri">
-
-                                <input
-                                    type="${cokluMu ? "checkbox" : "radio"}"
-                                    name="secenek-grup-${Number(grup.id)}"
-                                    value="${Number(secenek.id)}"
-                                    data-grup-id="${Number(grup.id)}"
-                                    data-grup-adi="${guvenliMetin(grup.ad)}"
-                                    data-secenek-adi="${guvenliMetin(secenek.ad)}"
-                                    data-fiyat="${ekUcret}"
-                                >
-
-                                <span class="secenek-adi">
-                                    ${guvenliMetin(secenek.ad)}
-                                </span>
-
-                                <span class="secenek-fiyat">
-                                    ${
-                                        ekUcret > 0
-                                            ? "+" + fiyatYaz(ekUcret)
-                                            : "Dahil"
-                                    }
-                                </span>
-
-                            </label>
-
-                        `;
-
-                    }).join("")}
-
-                </div>
-
-            `;
-
-
-            urunSecenekIcerik.appendChild(grupAlani);
-
-        });
-
-    }
-
-
-    secenekToplaminiHesapla();
+    urunSecenekIcerik.innerHTML = "<p>Seçenekler yükleniyor...</p>";
 
     urunSecenekPenceresi.classList.remove("gizli");
-
     document.body.style.overflow = "hidden";
 
+    try {
+
+        const cevap = await fetch(`/api/urunler/${urun.id}/secenekler`);
+
+        if (!cevap.ok) {
+            throw new Error("Seçenekler alınamadı.");
+        }
+
+        const veri = await cevap.json();
+        const gruplar = veri.gruplar || [];
+
+        urunSecenekIcerik.innerHTML = "";
+
+        if (gruplar.length === 0) {
+
+            urunSecenekIcerik.innerHTML =
+                "<p>Bu ürün için ek seçenek bulunmuyor.</p>";
+
+        } else {
+
+            gruplar.forEach(function (grup) {
+
+                const grupAlani = document.createElement("div");
+                grupAlani.className = "secenek-grup";
+
+                const zorunluMu = Number(grup.zorunlu) === 1;
+                const cokluMu = grup.secim_tipi === "coklu";
+
+                grupAlani.innerHTML = `
+                    <div class="secenek-grup-baslik">
+                        <h3>${guvenliMetin(grup.ad)}</h3>
+                        <span>${zorunluMu ? "Zorunlu seçim" : "İsteğe bağlı"}</span>
+                    </div>
+
+                    <div class="secenekler-listesi">
+                        ${(grup.secenekler || []).map(function (secenek) {
+
+                            const ekUcret = Number(secenek.fiyat_farki || 0);
+
+                            return `
+                                <label class="secenek-satiri">
+                                    <input
+                                        type="${cokluMu ? "checkbox" : "radio"}"
+                                        name="secenek-grup-${Number(grup.id)}"
+                                        value="${Number(secenek.id)}"
+                                        data-grup-id="${Number(grup.id)}"
+                                        data-grup-adi="${guvenliMetin(grup.ad)}"
+                                        data-secenek-adi="${guvenliMetin(secenek.ad)}"
+                                        data-fiyat="${ekUcret}"
+                                    >
+
+                                    <span class="secenek-adi">
+                                        ${guvenliMetin(secenek.ad)}
+                                    </span>
+
+                                    <span class="secenek-fiyat">
+                                        ${ekUcret > 0 ? "+" + fiyatYaz(ekUcret) : "Dahil"}
+                                    </span>
+                                </label>
+                            `;
+
+                        }).join("")}
+                    </div>
+                `;
+
+                urunSecenekIcerik.appendChild(grupAlani);
+
+            });
+
+        }
+
+        secenekToplaminiHesapla();
+
+    } catch (hata) {
+
+        console.error("Seçenek yükleme hatası:", hata);
+
+        urunSecenekIcerik.innerHTML =
+            "<p>Ürün seçenekleri yüklenirken hata oluştu.</p>";
+
+    }
 }
 
 
