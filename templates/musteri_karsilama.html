@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Kafemize Hoş Geldin</title>
+
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+            font-family: Arial, sans-serif;
+            background: #f5f1e9;
+        }
+
+        .karsilama-karti {
+            width: 100%;
+            max-width: 550px;
+            padding: 45px 35px;
+            background: white;
+            border-radius: 25px;
+            text-align: center;
+            box-shadow: 0 10px 35px rgba(25, 60, 48, 0.12);
+        }
+
+        .kahve {
+            font-size: 55px;
+            margin-bottom: 20px;
+        }
+
+        h1 {
+            color: #193c30;
+            font-size: 30px;
+            margin-bottom: 15px;
+        }
+
+        p {
+            color: #777;
+            line-height: 1.7;
+            margin-bottom: 25px;
+        }
+
+        .buton {
+            display: block;
+            width: 100%;
+            padding: 15px;
+            margin-top: 15px;
+            border-radius: 12px;
+            background: #193c30;
+            color: white;
+            text-decoration: none;
+            font-weight: bold;
+        }
+
+        .buton:hover {
+            background: #285944;
+        }
+
+        .ikincil {
+            background: #a47c4d;
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="karsilama-karti">
+
+        <div class="kahve">☕</div>
+
+        <h1>Merhaba, {{ session.get('musteri_ad', 'Misafir') }}!</h1>
+
+        <p>
+            Kafemize hoş geldin.
+            Sana özel lezzetleri keşfetmeye hazır mısın?
+        </p>
+
+        <a href="/musteri/alerjen" class="buton ikincil">
+    Alerjen Tercihlerimi Belirle
+</a>
+
+        <a href="/menu" class="buton">
+            Menüyü Keşfet
+        </a>
+
+    </div>
+
+</body>
+</html>

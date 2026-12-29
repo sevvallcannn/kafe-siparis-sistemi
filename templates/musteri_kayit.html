@@ -1,0 +1,137 @@
+
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Müşteri Kaydı | Kafe</title>
+
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            background: #f5f1e9;
+            font-family: Arial, sans-serif;
+            padding: 20px;
+        }
+
+        .kayit-karti {
+            width: 100%;
+            max-width: 430px;
+            background: white;
+            padding: 35px;
+            border-radius: 22px;
+            box-shadow: 0 10px 35px rgba(25, 60, 48, 0.12);
+        }
+
+        h1 {
+            color: #193c30;
+            text-align: center;
+            margin-bottom: 10px;
+        }
+
+        .aciklama {
+            color: #777;
+            text-align: center;
+            margin-bottom: 28px;
+        }
+
+        label {
+            display: block;
+            color: #193c30;
+            font-weight: bold;
+            margin-bottom: 8px;
+        }
+
+        input {
+            width: 100%;
+            padding: 13px;
+            border: 1px solid #ddd;
+            border-radius: 10px;
+            margin-bottom: 18px;
+            font-size: 15px;
+        }
+
+        input:focus {
+            outline: 2px solid #a47c4d;
+            border-color: transparent;
+        }
+
+        button {
+            width: 100%;
+            padding: 14px;
+            border: none;
+            border-radius: 10px;
+            background: #193c30;
+            color: white;
+            font-size: 16px;
+            font-weight: bold;
+            cursor: pointer;
+        }
+
+        button:hover {
+            background: #285944;
+        }
+
+        .giris {
+            text-align: center;
+            margin-top: 22px;
+            color: #666;
+        }
+
+        .giris a {
+            color: #193c30;
+            font-weight: bold;
+            text-decoration: none;
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="kayit-karti">
+
+        <h1>Aramıza Hoş Geldin ☕</h1>
+
+        <p class="aciklama">
+            Kafe deneyimine katılmak için kayıt ol.
+        </p>
+
+        <form method="POST">
+
+            <label>Ad</label>
+            <input type="text" name="ad" required>
+
+            <label>Soyad</label>
+            <input type="text" name="soyad" required>
+
+            <label>Telefon Numarası</label>
+            <input type="tel" name="telefon"
+                   placeholder="05XXXXXXXXX"
+                   required>
+
+            <label>Şifre</label>
+            <input type="password" name="sifre"
+                   minlength="8" required>
+
+            <button type="submit">Kayıt Ol</button>
+
+        </form>
+
+        <p class="giris">
+            Zaten hesabın var mı?
+            <a href="/musteri/giris">Giriş Yap</a>
+        </p>
+
+    </div>
+
+</body>
+</html>

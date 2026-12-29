@@ -2,3 +2,12 @@ __pycache__/
 .pytest_cache/
 .vscode/
 .ruff_cache/
+# Veritabanlarını koru
+*.db
+*.sqlite
+*.sqlite3
+
+# Yedek dosyalarını koru
+*_yedek.py
+app_arkadas.py
+menu_yedek.*
