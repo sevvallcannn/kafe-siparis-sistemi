@@ -1794,3 +1794,412 @@ footer {
     margin: 0;
     box-sizing: border-box;
 }
+/* MÜŞTERİ İSMİ VURGUSU */
+.hero-etiket.musteri-adi {
+    font-size: 24px;
+    font-weight: 700;
+    letter-spacing: 2px;
+    padding: 12px 22px;
+}
+
+@media (max-width: 600px) {
+    .hero-etiket.musteri-adi {
+        font-size: 21px;
+        letter-spacing: 1.5px;
+    }
+}
+/* =========================================
+   YENİ MENÜ GÖRÜNÜM DÜZENLEMELERİ
+========================================= */
+
+/* ALERJİLERİM BUTONU - SEPETİMLE AYNI GÖRÜNÜM */
+
+.alerjilerim-butonu {
+    background: var(--bej);
+    color: var(--yesil);
+    border: none;
+}
+
+.alerjilerim-butonu:hover {
+    background: white;
+    color: var(--yesil);
+    transform: translateY(-2px);
+}
+
+
+/* ÜRÜN KARTLARI - BİLGİSAYAR */
+
+.urun-alani {
+    width: 100%;
+    max-width: 1250px;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 25px;
+    padding: 0 25px;
+}
+
+.urun-kart img {
+    width: 100%;
+    height: 250px;
+    object-fit: contain;
+    background: #f4efe6;
+}
+
+.urun-bilgi {
+    padding: 18px;
+}
+
+
+/* TABLET VE TELEFON */
+
+@media (max-width: 900px) {
+    .urun-alani {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 16px;
+        padding: 0 12px;
+    }
+
+    .urun-kart img {
+        height: 210px;
+    }
+}
+
+
+/* TELEFON */
+
+@media (max-width: 600px) {
+
+    .alerjilerim-butonu {
+        padding: 10px 11px;
+        font-size: 11px;
+    }
+
+    .urun-alani {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 12px;
+        padding: 0 5px;
+        margin: 20px auto 45px;
+    }
+
+    .urun-kart {
+        border-radius: 15px;
+    }
+
+    .urun-kart img {
+        height: 185px;
+        object-fit: contain;
+    }
+
+    .urun-bilgi {
+        padding: 12px;
+    }
+
+    .urun-bilgi h3 {
+        font-size: 16px;
+    }
+
+    .urun-bilgi p {
+        font-size: 11px;
+        min-height: 38px;
+    }
+
+    .urun-bilgi span {
+        font-size: 17px;
+        margin: 12px 0;
+    }
+
+    .urun-bilgi button {
+        min-height: 40px;
+        padding: 10px 5px;
+        font-size: 12px;
+    }
+}
+
+
+/* ÇOK KÜÇÜK TELEFONLAR */
+
+@media (max-width: 380px) {
+
+    .urun-kart img {
+        height: 155px;
+    }
+
+    .urun-bilgi {
+        padding: 9px;
+    }
+
+    .urun-bilgi h3 {
+        font-size: 14px;
+    }
+}
+/* =========================================
+   ÜRÜN PUANI VE YORUMLARI
+========================================= */
+
+.urun-puan-bilgisi {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin: 12px 0;
+    color: var(--altin);
+    font-size: 13px;
+    font-weight: bold;
+}
+
+.urun-puan-bilgisi .puan-sayi {
+    color: var(--yesil);
+    font-size: 14px;
+}
+
+.urun-puan-bilgisi .degerlendirme-sayisi {
+    color: var(--gri);
+    font-size: 12px;
+    font-weight: normal;
+}
+
+.urun-yorumlari-gor {
+    width: 100%;
+    min-height: 40px;
+    margin-top: 9px;
+    padding: 10px 14px;
+    border: 1px solid var(--yesil);
+    border-radius: 25px;
+    background: transparent;
+    color: var(--yesil);
+    font-size: 13px;
+    font-weight: bold;
+    cursor: pointer;
+    transition: 0.3s;
+}
+
+.urun-yorumlari-gor:hover {
+    background: var(--yesil);
+    color: white;
+}
+
+
+/* =========================================
+   DEĞERLENDİRME PENCERESİ
+========================================= */
+
+.degerlendirme-pencere {
+    max-width: 620px;
+}
+
+.degerlendirme-urunleri {
+    display: flex;
+    flex-direction: column;
+    gap: 17px;
+}
+
+.degerlendirme-urun-kart {
+    padding: 18px;
+    background: var(--beyaz);
+    border: 1px solid #eee5d8;
+    border-radius: 15px;
+    box-shadow: 0 5px 15px rgba(25, 60, 48, 0.05);
+}
+
+.degerlendirme-urun-kart h3 {
+    color: var(--yesil);
+    font-family: Georgia, serif;
+    font-size: 18px;
+    margin-bottom: 12px;
+}
+
+.degerlendirme-urun-kart p {
+    color: var(--gri);
+    font-size: 13px;
+    line-height: 1.7;
+}
+
+
+/* =========================================
+   YILDIZ PUANLAMA
+========================================= */
+
+.yildiz-secimi {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    margin: 12px 0 17px;
+}
+
+.yildiz-buton {
+    border: none;
+    background: transparent;
+    color: #d8d0c2;
+    font-size: 32px;
+    line-height: 1;
+    padding: 3px;
+    cursor: pointer;
+    transition: 0.2s;
+}
+
+.yildiz-buton:hover,
+.yildiz-buton.aktif {
+    color: #e5a52d;
+    transform: scale(1.12);
+}
+
+
+/* =========================================
+   YORUM YAZMA ALANI
+========================================= */
+
+.degerlendirme-yorum {
+    width: 100%;
+    min-height: 95px;
+    resize: vertical;
+    padding: 13px;
+    border: 1px solid #e4dacb;
+    border-radius: 12px;
+    background: #fffefa;
+    color: var(--metin);
+    font-size: 13px;
+    line-height: 1.6;
+    outline: none;
+    transition: 0.2s;
+}
+
+.degerlendirme-yorum:focus {
+    border-color: var(--yesil);
+    box-shadow: 0 0 0 3px rgba(25, 60, 48, 0.08);
+}
+
+.degerlendirme-gonder {
+    width: 100%;
+    min-height: 44px;
+    margin-top: 12px;
+    padding: 12px;
+    border: none;
+    border-radius: 25px;
+    background: var(--yesil);
+    color: white;
+    font-weight: bold;
+    cursor: pointer;
+    transition: 0.3s;
+}
+
+.degerlendirme-gonder:hover {
+    background: var(--altin);
+    transform: translateY(-2px);
+}
+
+.degerlendirme-gonder:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+    transform: none;
+}
+
+.degerlendirme-tamamlandi {
+    padding: 13px;
+    border-radius: 10px;
+    background: #eaf3ec;
+    color: #315b46;
+    font-size: 13px;
+    font-weight: bold;
+    text-align: center;
+}
+
+
+/* =========================================
+   YORUMLARI GÖRÜNTÜLEME
+========================================= */
+
+.yorumlar-pencere {
+    max-width: 620px;
+}
+
+.yorumlar-icerik {
+    display: flex;
+    flex-direction: column;
+    gap: 13px;
+}
+
+.yorum-kart {
+    padding: 16px;
+    border: 1px solid #eee5d8;
+    border-radius: 13px;
+    background: var(--beyaz);
+}
+
+.yorum-kart-baslik {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-bottom: 10px;
+}
+
+.yorum-kart-baslik strong {
+    color: var(--yesil);
+    font-size: 14px;
+}
+
+.yorum-puan {
+    color: #e5a52d;
+    font-size: 15px;
+    letter-spacing: 2px;
+}
+
+.yorum-metni {
+    color: var(--metin);
+    font-size: 13px;
+    line-height: 1.8;
+    overflow-wrap: anywhere;
+}
+
+.yorum-tarih {
+    display: block;
+    margin-top: 10px;
+    color: var(--gri);
+    font-size: 11px;
+}
+
+.yorumlar-bos {
+    padding: 25px 15px;
+    border-radius: 12px;
+    background: #f4f0e8;
+    color: var(--gri);
+    text-align: center;
+    font-size: 13px;
+    line-height: 1.8;
+}
+
+
+/* =========================================
+   TELEFON UYUMLULUĞU
+========================================= */
+
+@media (max-width: 600px) {
+
+    .degerlendirme-pencere,
+    .yorumlar-pencere {
+        padding: 17px;
+        max-height: 92vh;
+        max-height: 92svh;
+    }
+
+    .degerlendirme-urun-kart {
+        padding: 14px;
+    }
+
+    .degerlendirme-urun-kart h3 {
+        font-size: 16px;
+    }
+
+    .yildiz-buton {
+        font-size: 29px;
+    }
+
+    .yorum-kart {
+        padding: 13px;
+    }
+
+    .yorum-kart-baslik {
+        align-items: flex-start;
+        flex-direction: column;
+    }
+}
