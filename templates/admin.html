@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="tr">
 <head>
@@ -394,7 +393,7 @@ button:hover {
 table {
     width: 100%;
     border-collapse: collapse;
-    min-width: 650px;
+    min-width: 850px;
 }
 
 th {
@@ -432,11 +431,21 @@ tbody tr:hover {
     font-size: 10px;
 }
 
-.edit-link {
-    color: var(--green);
+.edit-link,
+.option-link {
+    display: inline-block;
     text-decoration: none;
     font-weight: 700;
     margin-right: 10px;
+    margin-bottom: 7px;
+}
+
+.edit-link {
+    color: var(--green);
+}
+
+.option-link {
+    color: var(--caramel-dark);
 }
 
 .delete {
@@ -446,6 +455,7 @@ tbody tr:hover {
 }
 
 .edit-link:hover,
+.option-link:hover,
 .delete:hover {
     text-decoration: underline;
 }
@@ -537,7 +547,7 @@ tbody tr:hover {
     <div class="topbar">
         <div class="welcome">
             <h1>Yönetim Paneli</h1>
-            <p>Kafenin ürünlerini ve kategorilerini buradan yönetebilirsin.</p>
+            <p>Kafenin ürünlerini, kategorilerini ve ürün seçeneklerini buradan yönetebilirsin.</p>
         </div>
 
         <div class="admin">👤 Yönetici Paneli</div>
@@ -642,6 +652,7 @@ tbody tr:hover {
                     <label>FİYAT (TL)</label>
                     <input type="number"
                            step="0.01"
+                           min="0"
                            name="fiyat"
                            placeholder="150.00"
                            required>
@@ -696,7 +707,7 @@ tbody tr:hover {
 
         <h2>Menüdeki Ürünler</h2>
         <div class="card-desc">
-            Görüntülemek istediğin kategoriyi seç.
+            Görüntülemek istediğin kategoriyi seç. Ürün seçeneklerini yönetmek için ilgili ürünün yanındaki bağlantıyı kullan.
         </div>
 
         <div class="menu-category-list">
@@ -768,9 +779,14 @@ tbody tr:hover {
                                     ✎ Düzenle
                                 </a>
 
+                                <a class="option-link"
+                                   href="/urun-secenekleri/{{ urun.id }}">
+                                    ⚙ Seçenekleri Yönet
+                                </a>
+
                                 <a class="delete"
                                    href="/urun-sil/{{ urun.id }}"
-                                   onclick="return confirm('Bu ürünü silmek istediğine emin misin?')">
+                                   onclick="return confirm('Bu ürünü ve ürüne ait seçenekleri silmek istediğine emin misin?')">
                                     Sil
                                 </a>
                             </td>
@@ -792,12 +808,10 @@ function kategoriSec(buton) {
 
     const kategoriId = buton.dataset.category;
 
-    // Bütün kategori butonlarının aktif görünümünü kaldır.
     document.querySelectorAll(".menu-category").forEach(function (b) {
         b.classList.remove("active");
     });
 
-    // Tıklanan kategoriyi aktif yap.
     buton.classList.add("active");
 
     const urunler = document.querySelectorAll(".product-row");
@@ -806,7 +820,6 @@ function kategoriSec(buton) {
 
     let bulunanUrun = 0;
 
-    // Sadece seçilen kategoriye ait ürünleri göster.
     urunler.forEach(function (urun) {
 
         if (urun.dataset.category === kategoriId) {
