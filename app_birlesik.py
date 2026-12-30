@@ -200,14 +200,11 @@ def veritabani_olustur():
             id INTEGER PRIMARY KEY AUTOINCREMENT,
             musteri_id INTEGER NOT NULL,
             alerjen_id INTEGER NOT NULL,
-
             FOREIGN KEY (musteri_id)
                 REFERENCES musteriler(id)
                 ON DELETE CASCADE,
-
             FOREIGN KEY (alerjen_id)
                 REFERENCES alerjen_tanimlari(id),
-
             UNIQUE (musteri_id, alerjen_id)
         )
     """)
@@ -608,7 +605,7 @@ def urun_ekle():
 # ÜRÜN SİL
 # --------------------------------------------------
 
-@app.route("/urun-sil/<int:id>", methods=["GET", "POST"])
+@app.route("/urun-sil/<int:id>")
 def urun_sil(id):
 
     baglanti = veritabani_baglantisi()
@@ -619,7 +616,17 @@ def urun_sil(id):
         (id,)
     )
 
-    sonuc = cursor.fetchone()
+    urun = cursor.fetchone()
+
+    if urun and urun["foto"]:
+
+        foto_yolu = os.path.join(
+            UPLOAD_FOLDER,
+            os.path.basename(urun["foto"])
+        )
+
+        if os.path.exists(foto_yolu):
+            os.remove(foto_yolu)
 
     cursor.execute(
         "DELETE FROM urunler WHERE id = ?",
@@ -695,10 +702,10 @@ def alerjen_ekle():
         baglanti = veritabani_baglantisi()
         cursor = baglanti.cursor()
 
-        cursor.execute(
-            "INSERT OR IGNORE INTO alerjen_tanimlari (ad) VALUES (?)",
-            (ad,)
-        )
+        cursor.execute("""
+            INSERT OR IGNORE INTO alerjen_tanimlari (ad)
+            VALUES (?)
+        """, (ad,))
 
         baglanti.commit()
         baglanti.close()
@@ -717,7 +724,7 @@ def alerjen_sil(id):
     cursor = baglanti.cursor()
 
     cursor.execute(
-        "SELECT ad FROM alerjen_tanimlari WHERE id = ?",
+        "DELETE FROM musteri_alerjenleri WHERE alerjen_id = ?",
         (id,)
     )
 
@@ -765,7 +772,7 @@ def alerjen_sil(id):
 
 
 # --------------------------------------------------
-# ÜRÜN DÜZENLEME SAYFASI
+# ÜRÜN DÜZENLE SAYFASI
 # --------------------------------------------------
 
 @app.route("/urun-duzenle/<int:id>")
@@ -781,22 +788,23 @@ def urun_duzenle(id):
 
     urun = cursor.fetchone()
 
+    if not urun:
+        baglanti.close()
+        return "Ürün bulunamadı!", 404
+
     cursor.execute("SELECT * FROM kategoriler ORDER BY ad")
     kategoriler = cursor.fetchall()
 
     cursor.execute("SELECT * FROM alerjen_tanimlari ORDER BY ad")
     alerjenler = cursor.fetchall()
 
-    baglanti.close()
-
-    if urun is None:
-        return "Ürün bulunamadı!", 404
-
     secili_alerjenler = [
         a.strip()
         for a in (urun["alerjenler"] or "").split(",")
         if a.strip()
     ]
+
+    baglanti.close()
 
     return render_template(
         "urun_duzenle.html",
@@ -819,9 +827,6 @@ def urun_guncelle(id):
     kategori_id = request.form.get("kategori_id")
     alerjenler = alerjenleri_metne_cevir()
 
-    foto = request.files.get("foto")
-    foto_sil = request.form.get("foto_sil") == "1"
-
     if not ad or not fiyat or not kategori_id:
         return "Ürün adı, fiyat ve kategori zorunludur!", 400
 
@@ -843,15 +848,16 @@ def urun_guncelle(id):
         (id,)
     )
 
-    sonuc = cursor.fetchone()
+    mevcut_urun = cursor.fetchone()
 
     if sonuc is None:
 
         baglanti.close()
         return "Ürün bulunamadı!", 404
 
-    eski_foto = sonuc["foto"]
-    foto_adi = None if foto_sil else eski_foto
+    foto_adi = mevcut_urun["foto"]
+
+    foto = request.files.get("foto")
 
     if foto and foto.filename:
 
@@ -866,11 +872,38 @@ def urun_guncelle(id):
             uuid.uuid4().hex + "." + uzanti
         )
 
-        foto.save(os.path.join(UPLOAD_FOLDER, foto_adi))
+        foto.save(os.path.join(UPLOAD_FOLDER, yeni_foto_adi))
+
+        if foto_adi:
+
+            eski_foto_yolu = os.path.join(
+                UPLOAD_FOLDER,
+                os.path.basename(foto_adi)
+            )
+
+            if os.path.exists(eski_foto_yolu):
+                os.remove(eski_foto_yolu)
+
+        foto_adi = yeni_foto_adi
+
+    elif request.form.get("fotograf_sil") == "1":
+
+        if foto_adi:
+
+            eski_foto_yolu = os.path.join(
+                UPLOAD_FOLDER,
+                os.path.basename(foto_adi)
+            )
+
+            if os.path.exists(eski_foto_yolu):
+                os.remove(eski_foto_yolu)
+
+        foto_adi = None
 
     cursor.execute("""
         UPDATE urunler
-        SET ad = ?,
+        SET
+            ad = ?,
             fiyat = ?,
             kategori_id = ?,
             alerjenler = ?,
@@ -945,8 +978,11 @@ def urun_secenekleri(urun_id):
         ORDER BY id
     """, (urun_id,))
 
-    grup_kayitlari = cursor.fetchall()
-    gruplar = []
+    gruplar = cursor.fetchall()
+
+    secenekler = {}
+
+    for grup in gruplar:
 
     for grup in grup_kayitlari:
 
@@ -957,22 +993,15 @@ def urun_secenekleri(urun_id):
             ORDER BY id
         """, (grup["id"],))
 
-        secenekler = cursor.fetchall()
-
-        gruplar.append({
-            "id": grup["id"],
-            "ad": grup["ad"],
-            "secim_tipi": grup["secim_tipi"],
-            "zorunlu": grup["zorunlu"],
-            "secenekler": secenekler
-        })
+        secenekler[grup["id"]] = cursor.fetchall()
 
     baglanti.close()
 
     return render_template(
         "urun_secenekleri.html",
         urun=urun,
-        gruplar=gruplar
+        gruplar=gruplar,
+        secenekler=secenekler
     )
 
 
@@ -985,10 +1014,10 @@ def secenek_grubu_ekle(urun_id):
 
     ad = request.form.get("ad", "").strip()
     secim_tipi = request.form.get("secim_tipi", "tek")
-    zorunlu = 1 if request.form.get("zorunlu") == "1" else 0
+    zorunlu = 1 if request.form.get("zorunlu") else 0
 
-    if not ad:
-        return "Seçenek grubu adı boş olamaz!", 400
+    if not urun_id or not ad:
+        return "Grup adı ve ürün zorunludur!", 400
 
     if secim_tipi not in ("tek", "coklu"):
         return "Geçersiz seçim tipi!", 400
@@ -1015,7 +1044,9 @@ def secenek_grubu_ekle(urun_id):
     baglanti.commit()
     baglanti.close()
 
-    return redirect(url_for("urun_secenekleri", urun_id=urun_id))
+    return redirect(
+        url_for("urun_secenekleri", urun_id=urun_id)
+    )
 
 
 # --------------------------------------------------
@@ -1027,10 +1058,10 @@ def secenek_grubu_guncelle(grup_id):
 
     ad = request.form.get("ad", "").strip()
     secim_tipi = request.form.get("secim_tipi", "tek")
-    zorunlu = 1 if request.form.get("zorunlu") == "1" else 0
+    zorunlu = 1 if request.form.get("zorunlu") else 0
 
-    if not ad:
-        return "Seçenek grubu adı boş olamaz!", 400
+    if not grup_id or not ad:
+        return "Grup bilgileri eksik!", 400
 
     if secim_tipi not in ("tek", "coklu"):
         return "Geçersiz seçim tipi!", 400
@@ -1038,10 +1069,11 @@ def secenek_grubu_guncelle(grup_id):
     baglanti = veritabani_baglantisi()
     cursor = baglanti.cursor()
 
-    cursor.execute(
-        "SELECT urun_id FROM secenek_gruplari WHERE id = ?",
-        (grup_id,)
-    )
+    cursor.execute("""
+        SELECT urun_id
+        FROM secenek_gruplari
+        WHERE id = ?
+    """, (grup_id,))
 
     grup = cursor.fetchone()
 
@@ -1049,8 +1081,6 @@ def secenek_grubu_guncelle(grup_id):
 
         baglanti.close()
         return "Seçenek grubu bulunamadı!", 404
-
-    urun_id = grup["urun_id"]
 
     cursor.execute("""
         UPDATE secenek_gruplari
@@ -1061,32 +1091,40 @@ def secenek_grubu_guncelle(grup_id):
     baglanti.commit()
     baglanti.close()
 
-    return redirect(url_for("urun_secenekleri", urun_id=urun_id))
+    return redirect(
+        url_for("urun_secenekleri", urun_id=grup["urun_id"])
+    )
 
 
 # --------------------------------------------------
 # SEÇENEK GRUBU SİL
 # --------------------------------------------------
 
-@app.route("/secenek-grubu-sil/<int:grup_id>", methods=["POST"])
+@app.route("/secenek-grubu-sil/<int:grup_id>")
 def secenek_grubu_sil(grup_id):
 
     baglanti = veritabani_baglantisi()
     cursor = baglanti.cursor()
 
-    cursor.execute(
-        "SELECT urun_id FROM secenek_gruplari WHERE id = ?",
-        (grup_id,)
-    )
+    cursor.execute("""
+        SELECT urun_id
+        FROM secenek_gruplari
+        WHERE id = ?
+    """, (grup_id,))
 
     grup = cursor.fetchone()
 
     if grup is None:
 
         baglanti.close()
-        return redirect(url_for("ana_sayfa"))
+        return "Seçenek grubu bulunamadı!", 404
 
     urun_id = grup["urun_id"]
+
+    cursor.execute(
+        "DELETE FROM urun_secenekleri WHERE grup_id = ?",
+        (grup_id,)
+    )
 
     cursor.execute(
         "DELETE FROM secenek_gruplari WHERE id = ?",
@@ -1096,7 +1134,9 @@ def secenek_grubu_sil(grup_id):
     baglanti.commit()
     baglanti.close()
 
-    return redirect(url_for("urun_secenekleri", urun_id=urun_id))
+    return redirect(
+        url_for("urun_secenekleri", urun_id=urun_id)
+    )
 
 
 # --------------------------------------------------
@@ -1109,16 +1149,16 @@ def secenek_ekle(grup_id):
     ad = request.form.get("ad", "").strip()
     fiyat_farki = request.form.get("fiyat_farki", "0").strip()
 
-    if not ad:
-        return "Seçenek adı boş olamaz!", 400
+    grup_id = request.form.get("grup_id")
+    ad = request.form.get("ad", "").strip()
+    fiyat_farki = request.form.get("fiyat_farki", "0")
+
+    if not grup_id or not ad:
+        return "Seçenek bilgileri eksik!", 400
 
     try:
 
         fiyat_farki = float(fiyat_farki.replace(",", "."))
-
-        if fiyat_farki < 0:
-            return "Fiyat farkı negatif olamaz!", 400
-
     except ValueError:
         return "Geçersiz fiyat farkı!", 400
 
@@ -1145,10 +1185,23 @@ def secenek_ekle(grup_id):
         VALUES (?, ?, ?)
     """, (grup_id, ad, fiyat_farki))
 
+    cursor.execute("""
+        SELECT urun_id
+        FROM secenek_gruplari
+        WHERE id = ?
+    """, (grup_id,))
+
+    grup = cursor.fetchone()
+
     baglanti.commit()
     baglanti.close()
 
-    return redirect(url_for("urun_secenekleri", urun_id=urun_id))
+    if not grup:
+        return "Seçenek grubu bulunamadı!", 404
+
+    return redirect(
+        url_for("urun_secenekleri", urun_id=grup["urun_id"])
+    )
 
 
 # --------------------------------------------------
@@ -1161,16 +1214,16 @@ def secenek_guncelle(secenek_id):
     ad = request.form.get("ad", "").strip()
     fiyat_farki = request.form.get("fiyat_farki", "0").strip()
 
-    if not ad:
-        return "Seçenek adı boş olamaz!", 400
+    secenek_id = request.form.get("secenek_id")
+    ad = request.form.get("ad", "").strip()
+    fiyat_farki = request.form.get("fiyat_farki", "0")
+
+    if not secenek_id or not ad:
+        return "Seçenek bilgileri eksik!", 400
 
     try:
 
         fiyat_farki = float(fiyat_farki.replace(",", "."))
-
-        if fiyat_farki < 0:
-            return "Fiyat farkı negatif olamaz!", 400
-
     except ValueError:
         return "Geçersiz fiyat farkı!", 400
 
@@ -1178,21 +1231,19 @@ def secenek_guncelle(secenek_id):
     cursor = baglanti.cursor()
 
     cursor.execute("""
-        SELECT secenek_gruplari.urun_id
-        FROM urun_secenekleri
-        JOIN secenek_gruplari
-            ON secenek_gruplari.id = urun_secenekleri.grup_id
-        WHERE urun_secenekleri.id = ?
+        SELECT sg.urun_id
+        FROM urun_secenekleri us
+        INNER JOIN secenek_gruplari sg
+            ON sg.id = us.grup_id
+        WHERE us.id = ?
     """, (secenek_id,))
 
-    sonuc = cursor.fetchone()
+    secenek = cursor.fetchone()
 
     if sonuc is None:
 
         baglanti.close()
         return "Seçenek bulunamadı!", 404
-
-    urun_id = sonuc["urun_id"]
 
     cursor.execute("""
         UPDATE urun_secenekleri
@@ -1203,35 +1254,35 @@ def secenek_guncelle(secenek_id):
     baglanti.commit()
     baglanti.close()
 
-    return redirect(url_for("urun_secenekleri", urun_id=urun_id))
+    return redirect(
+        url_for("urun_secenekleri", urun_id=secenek["urun_id"])
+    )
 
 
 # --------------------------------------------------
 # SEÇENEK SİL
 # --------------------------------------------------
 
-@app.route("/secenek-sil/<int:secenek_id>", methods=["POST"])
+@app.route("/secenek-sil/<int:secenek_id>")
 def secenek_sil(secenek_id):
 
     baglanti = veritabani_baglantisi()
     cursor = baglanti.cursor()
 
     cursor.execute("""
-        SELECT secenek_gruplari.urun_id
-        FROM urun_secenekleri
-        JOIN secenek_gruplari
-            ON secenek_gruplari.id = urun_secenekleri.grup_id
-        WHERE urun_secenekleri.id = ?
+        SELECT sg.urun_id
+        FROM urun_secenekleri us
+        INNER JOIN secenek_gruplari sg
+            ON sg.id = us.grup_id
+        WHERE us.id = ?
     """, (secenek_id,))
 
-    sonuc = cursor.fetchone()
+    secenek = cursor.fetchone()
 
     if sonuc is None:
 
         baglanti.close()
-        return redirect(url_for("ana_sayfa"))
-
-    urun_id = sonuc["urun_id"]
+        return "Seçenek bulunamadı!", 404
 
     cursor.execute(
         "DELETE FROM urun_secenekleri WHERE id = ?",
@@ -1241,11 +1292,14 @@ def secenek_sil(secenek_id):
     baglanti.commit()
     baglanti.close()
 
-    return redirect(url_for("urun_secenekleri", urun_id=urun_id))
+    return redirect(
+        url_for("urun_secenekleri", urun_id=secenek["urun_id"])
+    )
+
 
 
 # ==================================================
-# MÜŞTERİ PANELİ İÇİN SEÇENEK API'Sİ
+# ÜRÜN SEÇENEKLERİNİ API İLE GETİR
 # ==================================================
 
 @app.route("/api/urunler/<int:urun_id>/secenekler")
@@ -1254,10 +1308,7 @@ def urun_secenekleri_api(urun_id):
     baglanti = veritabani_baglantisi()
     cursor = baglanti.cursor()
 
-    cursor.execute(
-        "SELECT id, ad, fiyat FROM urunler WHERE id = ?",
-        (urun_id,)
-    )
+    try:
 
     urun = cursor.fetchone()
 
@@ -1279,43 +1330,68 @@ def urun_secenekleri_api(urun_id):
     for grup in grup_kayitlari:
 
         cursor.execute("""
-            SELECT id, ad, fiyat_farki
-            FROM urun_secenekleri
-            WHERE grup_id = ?
+            SELECT id, ad, fiyat
+            FROM urunler
+            WHERE id = ?
+        """, (urun_id,))
+
+        urun = cursor.fetchone()
+
+        if not urun:
+            return jsonify({
+                "basarili": False,
+                "mesaj": "Ürün bulunamadı."
+            }), 404
+
+        cursor.execute("""
+            SELECT id, ad, secim_tipi, zorunlu
+            FROM secenek_gruplari
+            WHERE urun_id = ?
             ORDER BY id
-        """, (grup["id"],))
+        """, (urun_id,))
 
-        secenekler = cursor.fetchall()
+        gruplar = []
 
-        gruplar.append({
-            "id": grup["id"],
-            "ad": grup["ad"],
-            "secim_tipi": grup["secim_tipi"],
-            "zorunlu": bool(grup["zorunlu"]),
-            "secenekler": [
-                {
-                    "id": secenek["id"],
-                    "ad": secenek["ad"],
-                    "fiyat_farki": secenek["fiyat_farki"]
-                }
-                for secenek in secenekler
-            ]
+        for grup in cursor.fetchall():
+
+            cursor.execute("""
+                SELECT id, ad, fiyat_farki
+                FROM urun_secenekleri
+                WHERE grup_id = ?
+                ORDER BY id
+            """, (grup["id"],))
+
+            gruplar.append({
+                "id": grup["id"],
+                "ad": grup["ad"],
+                "secim_tipi": grup["secim_tipi"],
+                "zorunlu": grup["zorunlu"],
+                "secenekler": [
+                    {
+                        "id": secenek["id"],
+                        "ad": secenek["ad"],
+                        "fiyat_farki": secenek["fiyat_farki"]
+                    }
+                    for secenek in cursor.fetchall()
+                ]
+            })
+
+        return jsonify({
+            "basarili": True,
+            "urun": {
+                "id": urun["id"],
+                "ad": urun["ad"],
+                "fiyat": urun["fiyat"]
+            },
+            "gruplar": gruplar
         })
 
-    sonuc = {
-        "urun_id": urun["id"],
-        "urun_adi": urun["ad"],
-        "urun_fiyati": urun["fiyat"],
-        "gruplar": gruplar
-    }
-
-    baglanti.close()
-
-    return jsonify(sonuc)
+    finally:
+        baglanti.close()
 
 
 # ==================================================
-# SİPARİŞ KAYDETME SİSTEMİ
+# SİPARİŞ OLUŞTUR
 # ==================================================
 
 @app.route("/api/siparis/onayla", methods=["POST"])
@@ -1340,7 +1416,6 @@ def siparis_onayla():
         }), 400
 
     masa_no = session.get("masa_no")
-    urunler = veri.get("urunler")
 
     try:
 
@@ -1356,7 +1431,7 @@ def siparis_onayla():
 
         return jsonify({
             "basarili": False,
-            "mesaj": "Geçerli bir masa numarası bulunamadı."
+            "mesaj": "Masa bilgisi bulunamadı. QR kodu tekrar okutun."
         }), 400
 
     if not isinstance(urunler, list) or not urunler:
@@ -1582,7 +1657,7 @@ def siparis_onayla():
             siparis_urunleri.append({
                 "id": urun["id"],
                 "ad": urun["ad"],
-                "birim_fiyat": birim_fiyat,
+                "birim_fiyat": gercek_birim_fiyat,
                 "adet": adet,
                 "ara_toplam": ara_toplam,
                 "secenekler": [
@@ -1608,13 +1683,14 @@ def siparis_onayla():
 
             cursor.execute("""
                 INSERT INTO siparisler
-                (siparis_no, masa_no, toplam_tutar, durum)
-                VALUES (?, ?, ?, ?)
+                (siparis_no, masa_no, toplam_tutar, durum, musteri_id)
+                VALUES (?, ?, ?, ?, ?)
             """, (
                 siparis_no,
                 masa_no,
                 toplam_tutar,
-                "Yeni"
+                "Yeni",
+                musteri_id
             ))
 
             siparis_id = cursor.lastrowid
@@ -1987,7 +2063,10 @@ def menu_verileri():
         """)
 
         kategoriler = [
-            {"id": satir["id"], "ad": satir["ad"]}
+            {
+                "id": satir["id"],
+                "ad": satir["ad"]
+            }
             for satir in cursor.fetchall()
         ]
 
@@ -1999,10 +2078,27 @@ def menu_verileri():
                 urunler.kategori_id,
                 kategoriler.ad AS kategori_adi,
                 urunler.alerjenler,
-                urunler.foto
+                urunler.foto,
+                COALESCE(degerlendirmeler.ortalama_puan, 0)
+                    AS ortalama_puan,
+                COALESCE(degerlendirmeler.degerlendirme_sayisi, 0)
+                    AS degerlendirme_sayisi
+
             FROM urunler
+
             LEFT JOIN kategoriler
                 ON kategoriler.id = urunler.kategori_id
+
+            LEFT JOIN (
+                SELECT
+                    urun_id,
+                    ROUND(AVG(puan), 1) AS ortalama_puan,
+                    COUNT(*) AS degerlendirme_sayisi
+                FROM urun_degerlendirmeleri
+                GROUP BY urun_id
+            ) AS degerlendirmeler
+                ON degerlendirmeler.urun_id = urunler.id
+
             ORDER BY urunler.id
         """)
 
@@ -2026,7 +2122,9 @@ def menu_verileri():
                         filename="uploads/" + os.path.basename(foto)
                     )
                     if foto else None
-                )
+                ),
+                "ortalama_puan": float(satir["ortalama_puan"]),
+                "degerlendirme_sayisi": satir["degerlendirme_sayisi"]
             })
 
         return jsonify({

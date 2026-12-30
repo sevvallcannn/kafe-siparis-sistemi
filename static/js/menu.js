@@ -32,6 +32,19 @@ const fisPenceresi = document.getElementById("fisPenceresi");
 const fisKapat = document.getElementById("fisKapat");
 const fisIcerik = document.getElementById("fisIcerik");
 const fisYazdir = document.getElementById("fisYazdir");
+// ÜRÜN DEĞERLENDİRME ELEMENTLERİ
+
+const urunleriDegerlendir = document.getElementById("urunleriDegerlendir");
+
+const degerlendirmePenceresi = document.getElementById("degerlendirmePenceresi");
+const degerlendirmeKapat = document.getElementById("degerlendirmeKapat");
+const degerlendirmeUrunleri = document.getElementById("degerlendirmeUrunleri");
+
+const yorumlarPenceresi = document.getElementById("yorumlarPenceresi");
+const yorumlarKapat = document.getElementById("yorumlarKapat");
+const yorumlarUrunAdi = document.getElementById("yorumlarUrunAdi");
+const yorumlarOrtalama = document.getElementById("yorumlarOrtalama");
+const yorumlarIcerik = document.getElementById("yorumlarIcerik");
 
 
 // ÜRÜN SEÇENEK PENCERESİ
@@ -83,7 +96,10 @@ let siparisOnaylaniyor = false;
 // ŞU ANDA SEÇİM YAPILAN ÜRÜN
 
 let secilenUrun = null;
+// DEĞERLENDİRME DURUMU
 
+let secilenPuanlar = {};
+let degerlendirilenUrunler = new Set();
 
 // URL'DEN MASA NUMARASINI AL
 
@@ -211,60 +227,64 @@ async function menuVerileriniYukle() {
 // 8. KATEGORİLERİ GÖSTER
 // ==========================================
 
+// ==========================================
+// 8. KATEGORİLERİ GÖSTER
+// ==========================================
+
 function kategorileriGoster() {
 
     if (!kategoriButonAlani) {
         return;
     }
 
-    const kategoriAdlari = kategoriler.map(function (kategori) {
-        return kategori.ad;
-    });
+    // KATEGORİ ALANINI TEMİZLE
+    kategoriButonAlani.innerHTML = "";
 
-    const mevcutButonlar =
-        kategoriButonAlani.querySelectorAll(".kategori-kart");
-
-    mevcutButonlar.forEach(function (buton) {
-
-        const kategoriAdi = buton.dataset.kategori;
-
-        buton.hidden = !kategoriAdlari.includes(kategoriAdi);
-
-    });
-
-
+    // KATEGORİLERİ VERİTABANINDAN OLUŞTUR
     kategoriler.forEach(function (kategori) {
 
-        const mevcutButon = Array.from(
-            kategoriButonAlani.querySelectorAll(".kategori-kart")
-        ).find(function (buton) {
+        const yeniButon = document.createElement("button");
 
-            return buton.dataset.kategori === kategori.ad;
+        yeniButon.type = "button";
+        yeniButon.className = "kategori-kart";
+        yeniButon.dataset.kategori = kategori.ad;
+
+        // KATEGORİYE AİT İLK FOTOĞRAFLI ÜRÜNÜ BUL
+        const kategoriUrunu = urunler.find(function (urun) {
+
+            return urun.kategori_adi === kategori.ad && urun.foto_url;
 
         });
 
-        if (mevcutButon) {
-            mevcutButon.hidden = false;
-            return;
+        // KATEGORİ İÇİN FOTOĞRAF ALANI
+        if (kategoriUrunu) {
+
+            const foto = document.createElement("img");
+
+            foto.src = kategoriUrunu.foto_url;
+            foto.alt = kategori.ad;
+            foto.loading = "lazy";
+
+            yeniButon.appendChild(foto);
+
         }
 
-        const etiket = ilkKategoriButonu
-            ? ilkKategoriButonu.tagName.toLowerCase()
-            : "button";
+        // KATEGORİ KATMANI
+        const katman = document.createElement("span");
 
-        const yeniButon = document.createElement(etiket);
+        katman.className = "kategori-katman";
 
-        yeniButon.className = "kategori-kart";
-        yeniButon.dataset.kategori = kategori.ad;
-        yeniButon.textContent = kategori.ad;
+        yeniButon.appendChild(katman);
 
-        if (etiket === "button") {
-            yeniButon.type = "button";
-        } else {
-            yeniButon.setAttribute("role", "button");
-            yeniButon.setAttribute("tabindex", "0");
-        }
+        // KATEGORİ ADI
+        const yazi = document.createElement("span");
 
+        yazi.className = "kategori-yazi";
+        yazi.textContent = kategori.ad;
+
+        yeniButon.appendChild(yazi);
+
+        // KATEGORİ KARTINI EKRANA EKLE
         kategoriButonAlani.appendChild(yeniButon);
 
     });
@@ -360,7 +380,6 @@ function urunleriGoster(kategoriAdi) {
         `;
 
         return;
-
     }
 
 
@@ -455,6 +474,58 @@ function urunleriGoster(kategoriAdi) {
         }
 
 
+        // ÜRÜN PUAN BİLGİSİ
+
+        const ortalamaPuan = Number(urun.ortalama_puan || 0);
+
+        const degerlendirmeSayisi = Number(
+            urun.degerlendirme_sayisi || 0
+        );
+
+        let puanBilgisi = "";
+
+        if (degerlendirmeSayisi > 0) {
+
+            puanBilgisi = `
+                <div class="urun-puan-bilgisi">
+                    ⭐
+                    <span class="puan-sayi">
+                        ${ortalamaPuan.toFixed(1)} / 5
+                    </span>
+
+                    <span class="degerlendirme-sayisi">
+                        (${degerlendirmeSayisi} değerlendirme)
+                    </span>
+                </div>
+            `;
+
+        } else {
+
+            puanBilgisi = `
+                <div class="urun-puan-bilgisi">
+                    ⭐
+                    <span class="degerlendirme-sayisi">
+                        Henüz değerlendirme yok
+                    </span>
+                </div>
+            `;
+
+        }
+
+
+        // YORUMLARI GÖR BUTONU
+
+        const yorumButonu = degerlendirmeSayisi > 0
+            ? `
+                <button
+                    class="urun-yorumlari-gor"
+                    type="button">
+                    Yorumları Gör
+                </button>
+            `
+            : "";
+
+
         kart.innerHTML = `
 
             ${fotoAlani}
@@ -466,6 +537,10 @@ function urunleriGoster(kategoriAdi) {
                 ${alerjenBilgisi}
 
                 <span>${fiyatYaz(urun.fiyat)}</span>
+
+                ${puanBilgisi}
+
+                ${yorumButonu}
 
                 <button
                     class="sepete-ekle"
@@ -479,6 +554,8 @@ function urunleriGoster(kategoriAdi) {
         `;
 
 
+        // SEÇENEKLERİ GÖR BUTONU
+
         const ekleButonu = kart.querySelector(".sepete-ekle");
 
         if (!ekleButonu.disabled) {
@@ -490,6 +567,22 @@ function urunleriGoster(kategoriAdi) {
             });
 
         }
+
+
+        // YORUMLARI GÖR BUTONU
+
+        const yorumGorButonu = kart.querySelector(".urun-yorumlari-gor");
+
+        if (yorumGorButonu) {
+
+            yorumGorButonu.addEventListener("click", function () {
+
+                urunYorumlariniGoster(urun.id, urun.ad);
+
+            });
+
+        }
+
 
         urunAlani.appendChild(kart);
 
@@ -1288,6 +1381,7 @@ if (siparisiOnayla) {
                 return {
 
                     id: urun.id,
+                    siparis_urun_id: urun.siparis_urun_id,
 
                     ad: urun.ad,
 
@@ -1307,6 +1401,9 @@ if (siparisiOnayla) {
             siparisiOnayla.classList.add("gizli");
 
             fisOlustur.classList.remove("gizli");
+            if (urunleriDegerlendir) {
+    urunleriDegerlendir.classList.remove("gizli");
+}
 
 
             sepetiGuncelle();
@@ -1639,6 +1736,371 @@ if (fisYazdir) {
 
 }
 
+// =========================================
+// 29. ÜRÜN DEĞERLENDİRME PENCERESİ
+// =========================================
+
+if (urunleriDegerlendir) {
+
+    urunleriDegerlendir.addEventListener("click", function () {
+
+        if (!onayliSiparis || !sepet.length) {
+            alert("Değerlendirebileceğiniz bir sipariş bulunamadı.");
+            return;
+        }
+
+        degerlendirmeFormlariniOlustur();
+
+        degerlendirmePenceresi.classList.remove("gizli");
+
+        document.body.style.overflow = "hidden";
+
+    });
+
+}
+
+
+// =========================================
+// 30. DEĞERLENDİRME FORMLARINI OLUŞTUR
+// =========================================
+
+function degerlendirmeFormlariniOlustur() {
+
+    degerlendirmeUrunleri.innerHTML = "";
+
+    sepet.forEach(function (urun) {
+
+        const urunId = Number(urun.siparis_urun_id);
+
+        const kart = document.createElement("div");
+
+        kart.className = "degerlendirme-urun-kart";
+
+        if (degerlendirilenUrunler.has(urunId)) {
+
+            kart.innerHTML = `
+                <h3>${guvenliMetin(urun.ad)}</h3>
+
+                <div class="degerlendirme-tamamlandi">
+                    ✓ Bu ürünü zaten değerlendirdiniz.
+                </div>
+            `;
+
+        } else {
+
+            kart.innerHTML = `
+
+                <h3>${guvenliMetin(urun.ad)}</h3>
+
+                <p>Bu ürüne kaç yıldız verirsiniz?</p>
+
+                <div class="yildiz-secimi"
+                     data-id="${urunId}">
+
+                    ${[1, 2, 3, 4, 5].map(function (puan) {
+
+                        return `
+                            <button
+                                type="button"
+                                class="yildiz-buton"
+                                data-puan="${puan}">
+                                ★
+                            </button>
+                        `;
+
+                    }).join("")}
+
+                </div>
+
+                <textarea
+                    class="degerlendirme-yorum"
+                    placeholder="Ürün hakkındaki düşüncelerinizi yazabilirsiniz..."
+                    maxlength="1000"></textarea>
+
+                <button
+                    type="button"
+                    class="degerlendirme-gonder"
+                    data-id="${urunId}">
+                    Değerlendirmeyi Gönder
+                </button>
+
+            `;
+
+        }
+
+        degerlendirmeUrunleri.appendChild(kart);
+
+    });
+
+}
+
+
+// =========================================
+// 31. YILDIZ SEÇİMİ
+// =========================================
+
+degerlendirmeUrunleri.addEventListener("click", function (event) {
+
+    const yildizButonu = event.target.closest(".yildiz-buton");
+
+    if (!yildizButonu) {
+        return;
+    }
+
+    const yildizAlani = yildizButonu.closest(".yildiz-secimi");
+
+    const urunId = Number(yildizAlani.dataset.id);
+
+    const puan = Number(yildizButonu.dataset.puan);
+
+    secilenPuanlar[urunId] = puan;
+
+    const yildizlar = yildizAlani.querySelectorAll(".yildiz-buton");
+
+    yildizlar.forEach(function (buton) {
+
+        const butonPuani = Number(buton.dataset.puan);
+
+        buton.classList.toggle("aktif", butonPuani <= puan);
+
+    });
+
+});
+
+
+// =========================================
+// 32. DEĞERLENDİRMEYİ GÖNDER
+// =========================================
+
+degerlendirmeUrunleri.addEventListener("click", async function (event) {
+
+    const gonderButonu = event.target.closest(".degerlendirme-gonder");
+
+    if (!gonderButonu) {
+        return;
+    }
+
+    const urunId = Number(gonderButonu.dataset.id);
+
+    const puan = secilenPuanlar[urunId];
+
+    if (!puan) {
+
+        alert("Lütfen yıldız puanı seçin.");
+
+        return;
+
+    }
+
+    const kart = gonderButonu.closest(".degerlendirme-urun-kart");
+
+    const yorumAlani = kart.querySelector(".degerlendirme-yorum");
+
+    const yorum = yorumAlani.value.trim();
+
+    gonderButonu.disabled = true;
+
+    gonderButonu.textContent = "Gönderiliyor...";
+
+    try {
+
+        const cevap = await fetch("/api/degerlendirme/ekle", {
+
+            method: "POST",
+
+            headers: {
+                "Content-Type": "application/json"
+            },
+
+            body: JSON.stringify({
+
+                siparis_urun_id: urunId,
+
+                puan: puan,
+
+                yorum: yorum
+
+            })
+
+        });
+
+        const veri = await cevap.json();
+
+        if (!cevap.ok || !veri.basarili) {
+
+            throw new Error(veri.mesaj || "Değerlendirme gönderilemedi.");
+
+        }
+
+        degerlendirilenUrunler.add(urunId);
+
+        delete secilenPuanlar[urunId];
+
+        alert("Değerlendirmeniz başarıyla kaydedildi. Teşekkür ederiz!");
+
+        degerlendirmeFormlariniOlustur();
+
+        if (typeof menuVerileriniYukle === "function") {
+            await menuVerileriniYukle();
+        }
+
+    } catch (hata) {
+
+        alert(hata.message);
+
+        gonderButonu.disabled = false;
+
+        gonderButonu.textContent = "Değerlendirmeyi Gönder";
+
+    }
+
+});
+
+
+// =========================================
+// 33. DEĞERLENDİRME PENCERESİNİ KAPAT
+// =========================================
+
+degerlendirmeKapat.addEventListener("click", function () {
+
+    degerlendirmePenceresi.classList.add("gizli");
+
+    document.body.style.overflow = "";
+
+});
+
+
+// =========================================
+// 34. ÜRÜN YORUMLARINI GÖRÜNTÜLE
+// =========================================
+
+async function urunYorumlariniGoster(urunId, urunAdi) {
+
+    yorumlarUrunAdi.textContent = urunAdi;
+
+    yorumlarOrtalama.textContent = "Yorumlar yükleniyor...";
+
+    yorumlarIcerik.innerHTML = "";
+
+    yorumlarPenceresi.classList.remove("gizli");
+
+    document.body.style.overflow = "hidden";
+
+    try {
+
+        const cevap = await fetch(
+            `/api/urun/${urunId}/degerlendirmeler`
+        );
+
+        const veri = await cevap.json();
+
+        if (!cevap.ok || !veri.basarili) {
+
+            throw new Error(
+                veri.mesaj || "Yorumlar yüklenemedi."
+            );
+
+        }
+
+        const yorumlar = veri.degerlendirmeler || [];
+
+        const ortalama = Number(veri.ortalama_puan || 0);
+
+        const sayi = Number(veri.degerlendirme_sayisi || 0);
+
+        yorumlarOrtalama.textContent =
+            `⭐ ${ortalama.toFixed(1)} / 5 (${sayi} değerlendirme)`;
+
+
+        if (yorumlar.length === 0) {
+
+            yorumlarIcerik.innerHTML = `
+                <div class="yorumlar-bos">
+                    Bu ürün için henüz yorum yapılmamış.
+                </div>
+            `;
+
+            return;
+
+        }
+
+
+        yorumlar.forEach(function (yorum) {
+
+            const kart = document.createElement("div");
+
+            kart.className = "yorum-kart";
+
+            const baslik = document.createElement("div");
+
+            baslik.className = "yorum-kart-baslik";
+
+            const musteriAdi = document.createElement("strong");
+
+            musteriAdi.textContent = yorum.musteri_adi || "Müşteri";
+
+            const puan = document.createElement("span");
+
+            puan.className = "yorum-puan";
+
+            puan.textContent =
+                "★".repeat(Number(yorum.puan)) +
+                "☆".repeat(5 - Number(yorum.puan));
+
+            baslik.appendChild(musteriAdi);
+
+            baslik.appendChild(puan);
+
+            kart.appendChild(baslik);
+
+
+            if (yorum.yorum) {
+
+                const yorumMetni = document.createElement("p");
+
+                yorumMetni.className = "yorum-metni";
+
+                yorumMetni.textContent = yorum.yorum;
+
+                kart.appendChild(yorumMetni);
+
+            }
+
+
+            const tarih = document.createElement("span");
+
+            tarih.className = "yorum-tarih";
+
+            tarih.textContent = yorum.tarih || "";
+
+            kart.appendChild(tarih);
+
+            yorumlarIcerik.appendChild(kart);
+
+        });
+
+    } catch (hata) {
+
+        yorumlarOrtalama.textContent = "Yorumlar yüklenemedi.";
+
+        yorumlarIcerik.textContent = hata.message;
+
+    }
+
+}
+
+
+// =========================================
+// 35. YORUMLAR PENCERESİNİ KAPAT
+// =========================================
+
+yorumlarKapat.addEventListener("click", function () {
+
+    yorumlarPenceresi.classList.add("gizli");
+
+    document.body.style.overflow = "";
+
+});
 
 // ==========================================
 // 28. İLK AÇILIŞTA
@@ -1647,6 +2109,10 @@ if (fisYazdir) {
 if (fisOlustur) {
 
     fisOlustur.classList.add("gizli");
+
+    if (urunleriDegerlendir) {
+    urunleriDegerlendir.classList.add("gizli");
+}
 
 }
 

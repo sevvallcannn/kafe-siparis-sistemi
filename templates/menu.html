@@ -54,7 +54,7 @@
 
         <div class="hero-icerik">
 
-            <span class="hero-etiket">
+            <span class="hero-etiket musteri-adi">
                 MERHABA, {{ musteri_ad }}! ☕
             </span>
 
@@ -252,6 +252,14 @@
 
                 </button>
 
+                <button type="button"
+                        id="urunleriDegerlendir"
+                        class="fis-olustur gizli">
+
+                    ⭐ Ürünleri Değerlendir
+
+                </button>
+
             </div>
 
         </div>
@@ -368,13 +376,95 @@
 
 
     <!-- =========================================
+         7. ÜRÜN DEĞERLENDİRME PENCERESİ
+    ========================================== -->
+
+    <div id="degerlendirmePenceresi"
+         class="fis-arka-plan gizli">
+
+        <div class="fis-pencere degerlendirme-pencere">
+
+            <div class="fis-pencere-baslik">
+
+                <div>
+
+                    <h2>⭐ Ürün Değerlendirmeleri</h2>
+
+                    <p>
+                        Deneyiminizi bizimle paylaşın.
+                    </p>
+
+                </div>
+
+                <button type="button"
+                        id="degerlendirmeKapat"
+                        class="fis-kapat">
+
+                    ✕
+
+                </button>
+
+            </div>
+
+            <div id="degerlendirmeUrunleri"
+                 class="degerlendirme-urunleri">
+            </div>
+
+        </div>
+
+    </div>
+
+
+    <!-- =========================================
+         8. ÜRÜN YORUMLARINI GÖRÜNTÜLEME PENCERESİ
+    ========================================== -->
+
+    <div id="yorumlarPenceresi"
+         class="fis-arka-plan gizli">
+
+        <div class="fis-pencere yorumlar-pencere">
+
+            <div class="fis-pencere-baslik">
+
+                <div>
+
+                    <h2 id="yorumlarUrunAdi">
+                        Ürün Yorumları
+                    </h2>
+
+                    <p id="yorumlarOrtalama"></p>
+
+                </div>
+
+                <button type="button"
+                        id="yorumlarKapat"
+                        class="fis-kapat">
+
+                    ✕
+
+                </button>
+
+            </div>
+
+            <div id="yorumlarIcerik"
+                 class="yorumlar-icerik">
+            </div>
+
+        </div>
+
+    </div>
+
+
+    <!-- =========================================
          ALT BİLGİ
     ========================================== -->
 
     <footer>
+
         <p>
             © 2026 Bean &amp; Co. | Tüm hakları saklıdır.
         </p>
+
     </footer>
 
 
