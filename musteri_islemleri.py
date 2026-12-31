@@ -1,8 +1,10 @@
+
 import os
 import sqlite3
 from flask import render_template, request, redirect, url_for, jsonify, session
 from werkzeug.security import generate_password_hash, check_password_hash
 from veritabani_yonetimi import veritabani_baglantisi, aktif_masa_mi
+
 
 def kayit_ekle(app):
 
@@ -200,7 +202,7 @@ def kayit_ekle(app):
         if masa_no is None or not aktif_masa_mi(masa_no):
             session.pop("masa_no", None)
             return "Lütfen aktif bir masanın QR kodunu okutarak menüye giriş yapın.", 403
-    
+
         return render_template(
             "menu.html",
             masa_no=masa_no,
@@ -250,7 +252,6 @@ def kayit_ekle(app):
         finally:
             baglanti.close()
 
-
     # ==================================================
     # MENÜ VERİLERİNİ GETİR
     # ==================================================
@@ -267,9 +268,9 @@ def kayit_ekle(app):
         baglanti = veritabani_baglantisi()
 
         try:
-
             cursor = baglanti.cursor()
 
+            # KATEGORİLERİ GETİR
             cursor.execute("""
                 SELECT id, ad
                 FROM kategoriler
@@ -284,6 +285,7 @@ def kayit_ekle(app):
                 for satir in cursor.fetchall()
             ]
 
+            # ÜRÜNLERİ GETİR
             cursor.execute("""
                 SELECT
                     urunler.id,
@@ -316,12 +318,59 @@ def kayit_ekle(app):
                 ORDER BY urunler.id
             """)
 
+            urun_satirlari = cursor.fetchall()
             urunler = []
 
-            for satir in cursor.fetchall():
+            for satir in urun_satirlari:
+
+                # ÜRÜNÜN SEÇENEK GRUPLARINI GETİR
+                cursor.execute("""
+                    SELECT
+                        id,
+                        ad,
+                        secim_tipi,
+                        zorunlu
+                    FROM secenek_gruplari
+                    WHERE urun_id = ?
+                    ORDER BY id
+                """, (satir["id"],))
+
+                grup_satirlari = cursor.fetchall()
+                gruplar = []
+
+                for grup in grup_satirlari:
+
+                    # GRUBUN SEÇENEKLERİNİ GETİR
+                    cursor.execute("""
+                        SELECT
+                            id,
+                            ad,
+                            fiyat_farki
+                        FROM urun_secenekleri
+                        WHERE grup_id = ?
+                        ORDER BY id
+                    """, (grup["id"],))
+
+                    secenekler = [
+                        {
+                            "id": secenek["id"],
+                            "ad": secenek["ad"],
+                            "fiyat_farki": secenek["fiyat_farki"]
+                        }
+                        for secenek in cursor.fetchall()
+                    ]
+
+                    gruplar.append({
+                        "id": grup["id"],
+                        "ad": grup["ad"],
+                        "secim_tipi": grup["secim_tipi"],
+                        "zorunlu": grup["zorunlu"],
+                        "secenekler": secenekler
+                    })
 
                 foto = satir["foto"]
 
+                # ÜRÜNÜ LİSTEYE EKLE
                 urunler.append({
                     "id": satir["id"],
                     "ad": satir["ad"],
@@ -338,7 +387,8 @@ def kayit_ekle(app):
                         if foto else None
                     ),
                     "ortalama_puan": float(satir["ortalama_puan"]),
-                    "degerlendirme_sayisi": satir["degerlendirme_sayisi"]
+                    "degerlendirme_sayisi": satir["degerlendirme_sayisi"],
+                    "gruplar": gruplar
                 })
 
             return jsonify({

@@ -205,10 +205,10 @@ def veritabani_olustur():
     """, [(i,) for i in range(1, 11)])
     baglanti.commit()
     baglanti.close()
+
 ICECEK_KATEGORILERI = [
     "sıcak kahveler",
     "soğuk kahveler",
-    "sıcak içecekler",
     "soğuk içecekler"
 ]
 
@@ -217,10 +217,8 @@ KAHVE_KATEGORILERI = [
     "soğuk kahveler"
 ]
 
-
 def metni_duzenle(metin):
-    return (metin or "").strip().casefold()
-
+    return (metin or "").strip().casefold().replace("i\u0307", "i")
 
 def grup_olustur(
     cursor,
