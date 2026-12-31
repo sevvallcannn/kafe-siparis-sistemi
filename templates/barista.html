@@ -1,0 +1,688 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Bean & Co. | Barista Paneli</title>
+
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            padding: 30px;
+            font-family: Arial, sans-serif;
+            background: #f5f3ed;
+            color: #173f32;
+        }
+
+        header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 15px;
+            margin-bottom: 30px;
+        }
+
+        h1 {
+            margin: 0;
+        }
+
+        .masalar {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+            gap: 20px;
+        }
+
+        .masa {
+            background: white;
+            border-radius: 14px;
+            padding: 25px;
+            min-height: 140px;
+            border: 2px solid #ddd;
+            cursor: pointer;
+            text-align: center;
+            transition: 0.2s;
+        }
+
+        .masa:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 5px 15px rgba(0,0,0,0.08);
+        }
+
+        .masa h2 {
+            margin-top: 5px;
+        }
+
+        .masa.yeni {
+            border-color: #bd8750;
+            background: #fff0dc;
+            animation: yanipSon 1s infinite;
+        }
+
+        .masa.hazirlaniyor {
+            border-color: #e0a52b;
+            background: #fff7dc;
+            animation: yanipSon 1.5s infinite;
+        }
+
+        .masa.hazir {
+            border-color: #31945d;
+            background: #e2f5e8;
+        }
+
+        @keyframes yanipSon {
+            50% {
+                opacity: 0.45;
+            }
+        }
+
+        .siparisler {
+            margin-top: 35px;
+            background: white;
+            border-radius: 15px;
+            padding: 25px;
+        }
+
+        button {
+            padding: 12px 18px;
+            margin: 5px;
+            border: none;
+            border-radius: 8px;
+            background: #173f32;
+            color: white;
+            cursor: pointer;
+        }
+
+        button:hover {
+            background: #245b48;
+        }
+
+        #siparisDetay {
+            margin-top: 20px;
+        }
+
+        .durum-buton {
+            padding: 9px 14px;
+            margin: 5px 3px;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            opacity: 1;
+            transition: 0.2s;
+        }
+
+        .durum-buton.secili {
+            opacity: 0.35;
+            cursor: default;
+            pointer-events: none;
+        }
+
+        .siparis-ayrinti {
+            padding: 15px;
+            margin: 15px 0;
+            border: 1px solid #e5e5e5;
+            border-radius: 10px;
+        }
+
+        .siparis-ayrinti h3 {
+            margin-top: 0;
+        }
+
+        .secenek {
+            display: block;
+            margin-left: 15px;
+            color: #666;
+        }
+
+        @media (max-width: 600px) {
+            body {
+                padding: 15px;
+            }
+
+            header {
+                align-items: flex-start;
+            }
+
+            h1 {
+                font-size: 22px;
+            }
+
+            .siparisler {
+                padding: 15px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <header>
+        <h1>☕ Bean & Co. | Barista Paneli</h1>
+        <span>Canlı Sipariş Takibi</span>
+    </header>
+
+    <button id="sesAcBtn" onclick="sesAktifEt()">
+        🔔 Bildirim Sesini Aç
+    </button>
+
+    <div class="masalar" id="masalar"></div>
+
+    <div class="siparisler">
+        <h2>📋 Sipariş Detayları</h2>
+
+        <div id="siparisDetay">
+            Siparişleri görmek için bir masa seçin.
+        </div>
+    </div>
+
+    <!-- MASA NUMARALARI PYTHON'DAN GELİR -->
+    <script type="application/json" id="masaVerileri">
+        {{ masalar | default([], true) | tojson }}
+    </script>
+
+    <script>
+
+        // ==========================================
+        // 1. DEĞİŞKENLER
+        // ==========================================
+
+        let masaNumaralari = [];
+
+        try {
+            masaNumaralari = JSON.parse(
+                document.getElementById("masaVerileri").textContent
+            );
+        }
+        catch (hata) {
+            console.error("Masa verileri okunamadı:", hata);
+        }
+
+        const masalarAlani = document.getElementById("masalar");
+        const siparisDetay = document.getElementById("siparisDetay");
+        const sesAcBtn = document.getElementById("sesAcBtn");
+
+        let siparisler = [];
+        let sesContext = null;
+        let sesAcik = false;
+        let bildirimAraligi = null;
+        let seciliMasa = null;
+
+
+        // ==========================================
+        // 2. BİLDİRİM SESİ
+        // ==========================================
+
+        async function sesAktifEt() {
+
+            try {
+
+                if (!sesContext) {
+                    sesContext = new (
+                        window.AudioContext ||
+                        window.webkitAudioContext
+                    )();
+                }
+
+                if (sesContext.state === "suspended") {
+                    await sesContext.resume();
+                }
+
+                sesAcik = true;
+
+                sesAcBtn.textContent = "🔔 Bildirim Sesi Açık";
+
+                bildirimSesiCal();
+
+                const yeniSiparisVar = siparisler.some(
+                    s => s.durum === "Yeni"
+                );
+
+                if (yeniSiparisVar) {
+                    bildirimleriBaslat();
+                }
+
+                alert("Bildirim sesi etkinleştirildi!");
+
+            }
+            catch (hata) {
+
+                console.error("Ses etkinleştirilemedi:", hata);
+
+                alert("Bildirim sesi açılamadı!");
+
+            }
+
+        }
+
+
+        function bildirimSesiCal() {
+
+            if (!sesAcik || !sesContext) return;
+
+            const notalar = [880, 1175, 1046];
+
+            notalar.forEach((frekans, index) => {
+
+                const oscillator = sesContext.createOscillator();
+                const gain = sesContext.createGain();
+
+                oscillator.connect(gain);
+                gain.connect(sesContext.destination);
+
+                oscillator.type = "sine";
+                oscillator.frequency.value = frekans;
+
+                const baslangic =
+                    sesContext.currentTime + index * 0.13;
+
+                gain.gain.setValueAtTime(0.001, baslangic);
+
+                gain.gain.exponentialRampToValueAtTime(
+                    0.25,
+                    baslangic + 0.03
+                );
+
+                gain.gain.exponentialRampToValueAtTime(
+                    0.001,
+                    baslangic + 0.25
+                );
+
+                oscillator.start(baslangic);
+                oscillator.stop(baslangic + 0.27);
+
+            });
+
+        }
+
+
+        function bildirimleriBaslat() {
+
+            if (!sesAcik || bildirimAraligi) return;
+
+            bildirimSesiCal();
+
+            bildirimAraligi = setInterval(() => {
+
+                bildirimSesiCal();
+
+            }, 2200);
+
+        }
+
+
+        function bildirimleriDurdur() {
+
+            if (bildirimAraligi) {
+
+                clearInterval(bildirimAraligi);
+                bildirimAraligi = null;
+
+            }
+
+        }
+
+
+        // ==========================================
+        // 3. MASALARI OLUŞTUR
+        // ==========================================
+
+        function masalariOlustur() {
+
+            masalarAlani.innerHTML = "";
+
+            if (!Array.isArray(masaNumaralari) ||
+                masaNumaralari.length === 0) {
+
+                masalarAlani.innerHTML =
+                    "<p>Henüz aktif masa bulunamadı.</p>";
+
+                return;
+
+            }
+
+            masaNumaralari.forEach(masaNo => {
+
+                const kutu = document.createElement("div");
+
+                kutu.className = "masa";
+                kutu.id = "masa-" + masaNo;
+
+                kutu.innerHTML = `
+                    <h2>🪑 Masa ${masaNo}</h2>
+                    <p>Şu an sipariş yok</p>
+                `;
+
+                kutu.addEventListener("click", function () {
+
+                    masaSiparisleriniGoster(masaNo);
+
+                });
+
+                masalarAlani.appendChild(kutu);
+
+            });
+
+        }
+
+
+        // ==========================================
+        // 4. MASA DURUMLARINI GÜNCELLE
+        // ==========================================
+
+        function masalariGuncelle() {
+
+            masaNumaralari.forEach(masaNo => {
+
+                const masa = document.getElementById(
+                    "masa-" + masaNo
+                );
+
+                if (!masa) return;
+
+                const masaSiparisleri = siparisler.filter(
+                    s => Number(s.masa_no) === Number(masaNo)
+                );
+
+                masa.className = "masa";
+
+                if (masaSiparisleri.length > 0) {
+
+                    const yeniVar = masaSiparisleri.some(
+                        s => s.durum === "Yeni"
+                    );
+
+                    const hazirlaniyorVar = masaSiparisleri.some(
+                        s => s.durum === "Hazırlanıyor"
+                    );
+
+                    const toplam = masaSiparisleri.reduce(
+                        (t, s) => t + Number(s.toplam_tutar || 0),
+                        0
+                    );
+
+                    if (yeniVar) {
+
+                        masa.classList.add("yeni");
+
+                    }
+                    else if (hazirlaniyorVar) {
+
+                        masa.classList.add("hazirlaniyor");
+
+                    }
+                    else {
+
+                        masa.classList.add("hazir");
+
+                    }
+
+                    masa.innerHTML = `
+                        <h2>🪑 Masa ${masaNo}</h2>
+                        <p>${masaSiparisleri.length} aktif sipariş</p>
+                        <strong>${toplam.toFixed(2)} TL</strong>
+                    `;
+
+                }
+                else {
+
+                    masa.innerHTML = `
+                        <h2>🪑 Masa ${masaNo}</h2>
+                        <p>Şu an sipariş yok</p>
+                    `;
+
+                }
+
+            });
+
+            if (seciliMasa !== null) {
+                masaSiparisleriniGoster(seciliMasa);
+            }
+
+        }
+
+
+        // ==========================================
+        // 5. MASA SİPARİŞLERİNİ GÖSTER
+        // ==========================================
+
+        function masaSiparisleriniGoster(masaNo) {
+
+            seciliMasa = masaNo;
+
+            const liste = siparisler.filter(
+                s => Number(s.masa_no) === Number(masaNo)
+            );
+
+            if (liste.length === 0) {
+
+                siparisDetay.innerHTML =
+                    "Bu masada aktif sipariş yok.";
+
+                return;
+
+            }
+
+            let html = `<h3>🪑 Masa ${masaNo} Siparişleri</h3>`;
+
+            liste.forEach(siparis => {
+
+                html += `
+                    <div class="siparis-ayrinti">
+
+                        <h3>${siparis.siparis_no}</h3>
+
+                        <p>
+                            <strong>Durum: ${siparis.durum}</strong>
+                        </p>
+
+                        <button
+                            class="durum-buton ${siparis.durum === 'Hazırlanıyor' ? 'secili' : ''}"
+                            onclick="siparisDurumunuGuncelle(${siparis.id}, 'Hazırlanıyor')">
+
+                            🔄 Hazırlanıyor
+                        </button>
+
+                        <button
+                            class="durum-buton ${siparis.durum === 'Hazır' ? 'secili' : ''}"
+                            onclick="siparisDurumunuGuncelle(${siparis.id}, 'Hazır')">
+
+                            ✅ Hazır
+                        </button>
+
+                        <button
+                            class="durum-buton ${siparis.durum === 'Teslim Edildi' ? 'secili' : ''}"
+                            onclick="siparisDurumunuGuncelle(${siparis.id}, 'Teslim Edildi')">
+
+                            📦 Teslim Edildi
+                        </button>
+                `;
+
+                (siparis.urunler || []).forEach(urun => {
+
+                    html += `
+                        <p>
+                            ${urun.urun_adi} x ${urun.adet}
+                            — ${Number(urun.ara_toplam || 0).toFixed(2)} TL
+                        </p>
+                    `;
+
+                    (urun.secenekler || []).forEach(secenek => {
+
+                        html += `
+                            <span class="secenek">
+                                ${secenek.grup_adi}:
+                                ${secenek.secenek_adi}
+                                (+${Number(secenek.fiyat_farki || 0).toFixed(2)} TL)
+                            </span>
+                        `;
+
+                    });
+
+                });
+
+                html += `
+                        <br>
+                        <strong>
+                            Toplam:
+                            ${Number(siparis.toplam_tutar || 0).toFixed(2)} TL
+                        </strong>
+
+                    </div>
+                `;
+
+            });
+
+            siparisDetay.innerHTML = html;
+
+        }
+
+
+        // ==========================================
+        // 6. SİPARİŞ DURUMUNU GÜNCELLE
+        // ==========================================
+
+        async function siparisDurumunuGuncelle(
+            siparisId,
+            yeniDurum
+        ) {
+
+            try {
+
+                const mevcutSiparis = siparisler.find(
+                    s => Number(s.id) === Number(siparisId)
+                );
+
+                const masaNo = mevcutSiparis
+                    ? mevcutSiparis.masa_no
+                    : seciliMasa;
+
+                const cevap = await fetch(
+                    `/api/barista/siparis-durum/${siparisId}`,
+                    {
+                        method: "POST",
+
+                        headers: {
+                            "Content-Type": "application/json"
+                        },
+
+                        body: JSON.stringify({
+                            durum: yeniDurum
+                        })
+                    }
+                );
+
+                const veri = await cevap.json();
+
+                if (!cevap.ok || !veri.basarili) {
+
+                    alert(veri.mesaj || "İşlem başarısız!");
+                    return;
+
+                }
+
+                await siparisleriGetir();
+
+                if (yeniDurum === "Teslim Edildi") {
+
+                    seciliMasa = null;
+
+                    siparisDetay.innerHTML =
+                        "Sipariş teslim edildi. ☕";
+
+                }
+                else {
+
+                    masaSiparisleriniGoster(masaNo);
+
+                    alert(
+                        "Sipariş durumu güncellendi: " + yeniDurum
+                    );
+
+                }
+
+            }
+            catch (hata) {
+
+                console.error(hata);
+
+                alert("Sipariş durumu güncellenemedi!");
+
+            }
+
+        }
+
+
+        // ==========================================
+        // 7. SİPARİŞLERİ SUNUCUDAN GETİR
+        // ==========================================
+
+        async function siparisleriGetir() {
+
+            try {
+
+                const cevap = await fetch(
+                    "/api/barista/siparisler"
+                );
+
+                if (!cevap.ok) {
+
+                    throw new Error(
+                        "Sunucu hatası: " + cevap.status
+                    );
+
+                }
+
+                const veri = await cevap.json();
+
+                if (!veri.basarili) return;
+
+                siparisler = veri.siparisler || [];
+
+                const yeniSiparisVar = siparisler.some(
+                    siparis => siparis.durum === "Yeni"
+                );
+
+                if (yeniSiparisVar) {
+
+                    bildirimleriBaslat();
+
+                }
+                else {
+
+                    bildirimleriDurdur();
+
+                }
+
+                masalariGuncelle();
+
+            }
+            catch (hata) {
+
+                console.error(
+                    "Siparişler alınamadı:",
+                    hata
+                );
+
+            }
+
+        }
+
+
+        // ==========================================
+        // 8. SAYFAYI BAŞLAT
+        // ==========================================
+
+        masalariOlustur();
+
+        siparisleriGetir();
+
+        setInterval(siparisleriGetir, 3000);
+
+    </script>
+
+</body>
+</html>

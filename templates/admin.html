@@ -422,6 +422,26 @@ td {
     {% endfor %}
 </div>
         </section>
+                <section class="card" id="masalar">
+            <h2>Masa Yönetimi</h2>
+            <div class="card-desc">Kafenin aktif masalarını yönet.</div>
+
+            <form action="/masa-ekle" method="POST">
+                <button type="submit">＋ Yeni Masa Ekle</button>
+            </form>
+
+            <div class="category-list">
+                {% for masa in masalar %}
+                    <div class="category">
+                        Masa {{ masa.masa_no }}
+                        <span style="color:#4c8866; margin-left:8px;">● Aktif</span>
+                    </div>
+                {% else %}
+                    <span class="empty">Henüz masa eklenmedi.</span>
+                {% endfor %}
+            </div>
+        </section>
+        
         <section class="card" id="alerjenler">
     <h2>Alerjen Yönetimi</h2>
     <div class="card-desc">Ürünlerde kullanılacak alerjenleri yönet.</div>
