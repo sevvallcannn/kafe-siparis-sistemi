@@ -425,9 +425,10 @@ button:hover {
             veya Ekstra Malzemeler gibi gruplar oluşturabilirsin.
         </div>
 
-        <form action="{{ url_for('secenek_grubu_ekle', urun_id=urun.id) }}"
-              method="POST">
+        <form action="{{ url_for('secenek_grubu_ekle') }}"
+      method="POST">
 
+    <input type="hidden" name="urun_id" value="{{ urun.id }}">
             <label>SEÇENEK GRUBUNUN ADI</label>
             <input type="text"
                    name="ad"
@@ -494,8 +495,10 @@ button:hover {
                 </div>
 
                 <!-- GRUP BİLGİLERİNİ DÜZENLE -->
-                <form action="{{ url_for('secenek_grubu_guncelle', grup_id=grup.id) }}"
-                      method="POST">
+                <form action="{{ url_for('secenek_grubu_guncelle') }}"
+      method="POST">
+
+    <input type="hidden" name="grup_id" value="{{ grup.id }}">
 
                     <div class="group-edit-grid">
 
@@ -547,8 +550,10 @@ button:hover {
 
                     <h4>＋ Bu Gruba Seçenek Ekle</h4>
 
-                    <form action="{{ url_for('secenek_ekle', grup_id=grup.id) }}"
-                          method="POST">
+                    <form action="{{ url_for('secenek_ekle') }}"
+      method="POST">
+
+    <input type="hidden" name="grup_id" value="{{ grup.id }}">
 
                         <div class="option-add-grid">
 
@@ -583,13 +588,17 @@ button:hover {
 
                     <h4>Mevcut Seçenekler</h4>
 
-                    {% for secenek in grup.secenekler %}
+                    {% for secenek in secenekler[grup.id] %}
 
                         <div class="option-item">
 
-                            <form action="{{ url_for('secenek_guncelle', secenek_id=secenek.id) }}"
-                                  method="POST"
-                                  style="display:contents;">
+                            <form action="{{ url_for('secenek_guncelle') }}"
+      method="POST"
+      style="display:contents;">
+
+    <input type="hidden"
+           name="secenek_id"
+           value="{{ secenek.id }}">
 
                                 <div>
                                     <label>SEÇENEK ADI</label>

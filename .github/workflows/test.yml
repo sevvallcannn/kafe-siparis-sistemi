@@ -1,0 +1,38 @@
+name: Kafe Sipariş Sistemi Testleri
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  test:
+    name: Pytest ve Playwright Testleri
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Depoyu indir
+        uses: actions/checkout@v7
+
+      - name: Python kur
+        uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+          cache: "pip"
+
+      - name: Uygulama bağımlılıklarını kur
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements.txt
+
+      - name: Test araçlarını kur
+        run: |
+          pip install pytest playwright
+
+      - name: Chromium tarayıcısını kur
+        run: |
+          python -m playwright install --with-deps chromium
+
+      - name: Bütün testleri çalıştır
+        run: |
+          pytest -v

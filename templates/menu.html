@@ -28,18 +28,24 @@
             </div>
         </div>
 
-        <div class="ust-menu-butonlar">
+       <div class="ust-menu-butonlar">
 
-            <a href="{{ url_for('musteri_alerjen', donus='menu') }}"
-               class="alerjilerim-butonu">
-                ♡ Alerjilerim
-            </a>
+    <a href="{{ url_for('musteri_alerjen', donus='menu') }}"
+       class="alerjilerim-butonu">
+        ♡ Alerjilerim
+    </a>
 
-            <button class="sepet-butonu" id="sepetAc">
-                🛒 Sepetim (<span id="sepetAdet">0</span>)
-            </button>
+    <button class="sepet-butonu" id="sepetAc">
+        🛒 Sepetim (<span id="sepetAdet">0</span>)
+    </button>
 
-        </div>
+    <button type="button"
+            class="sepet-butonu gecmis-siparis-butonu"
+            id="gecmisSiparislerim">
+        📋 Geçmiş Siparişlerim
+    </button>
+
+</div>
 
     </header>
 
@@ -54,7 +60,7 @@
 
         <div class="hero-icerik">
 
-            <span class="hero-etiket">
+            <span class="hero-etiket musteri-adi">
                 MERHABA, {{ musteri_ad }}! ☕
             </span>
 
@@ -201,64 +207,106 @@
          4. AYRI SEPET SAYFASI
     ========================================== -->
 
-    <main id="sepetEkrani" class="sayfa gizli sepet-sayfa">
+    <!-- =========================================
+     4. AYRI SEPET SAYFASI
+========================================== -->
 
-        <div class="sepet-sayfa-icerik">
+<main id="sepetEkrani" class="sayfa gizli sepet-sayfa">
 
-            <button id="sepetGeriDon" class="sepet-geri">
-                ← Alışverişe Devam Et
+    <div class="sepet-sayfa-icerik">
+
+        <button id="sepetGeriDon" class="sepet-geri">
+            ← Alışverişe Devam Et
+        </button>
+
+        <section class="sepet-sayfa-baslik">
+
+            <span>ALIŞVERİŞİNİZ</span>
+
+            <h2>Alışveriş Sepetim</h2>
+
+            <p>Siparişinizi gözden geçirin.</p>
+
+        </section>
+
+        <div id="sepetListe" class="sepet-liste">
+        </div>
+
+        <div class="sepet-ozet">
+
+            <div class="sepet-ozet-satir">
+
+                <span>Genel Toplam</span>
+
+                <strong id="sepetToplam">
+                    0,00 TL
+                </strong>
+
+            </div>
+
+            <button type="button"
+                    id="siparisiOnayla"
+                    class="fis-olustur">
+
+                ✓ Sepeti Onayla
+
             </button>
 
-            <section class="sepet-sayfa-baslik">
+            <button type="button"
+                    id="fisOlustur"
+                    class="fis-olustur gizli">
 
-                <span>ALIŞVERİŞİNİZ</span>
+                🧾 Fiş Oluştur
 
-                <h2>Alışveriş Sepetim</h2>
-
-                <p>
-                    Siparişinizi gözden geçirin.
-                </p>
-
-            </section>
-
-            <div id="sepetListe" class="sepet-liste">
-            </div>
-
-            <div class="sepet-ozet">
-
-                <div class="sepet-ozet-satir">
-
-                    <span>Genel Toplam</span>
-
-                    <strong id="sepetToplam">
-                        0,00 TL
-                    </strong>
-
-                </div>
-
-                <button type="button"
-                        id="siparisiOnayla"
-                        class="fis-olustur">
-
-                    ✓ Sepeti Onayla
-
-                </button>
-
-                <button type="button"
-                        id="fisOlustur"
-                        class="fis-olustur gizli">
-
-                    🧾 Fiş Oluştur
-
-                </button>
-
-            </div>
+            </button>
 
         </div>
 
-    </main>
+    </div>
+
+</main>
 
 
+
+
+    <!-- =========================================
+     GEÇMİŞ SİPARİŞLER PENCERESİ
+========================================== -->
+
+<div id="gecmisSiparisPenceresi"
+     class="fis-arka-plan gizli">
+
+    <div class="fis-pencere gecmis-siparis-pencere">
+
+        <div class="fis-pencere-baslik">
+
+            <div>
+                <h2>📋 Geçmiş Siparişlerim</h2>
+
+                <p>
+                    Önceki siparişlerinizi görüntüleyebilir
+                    ve ürünlerinizi değerlendirebilirsiniz.
+                </p>
+            </div>
+
+            <button type="button"
+                    id="gecmisSiparisKapat"
+                    class="fis-kapat">
+                ✕
+            </button>
+
+        </div>
+
+        <div id="gecmisSiparisIcerik"
+             class="gecmis-siparis-icerik">
+
+            <p>Geçmiş siparişleriniz yükleniyor...</p>
+
+        </div>
+
+    </div>
+
+</div>
     <!-- =========================================
          5. ÜRÜN SEÇENEKLERİ PENCERESİ
     ========================================== -->
@@ -368,13 +416,95 @@
 
 
     <!-- =========================================
+         7. ÜRÜN DEĞERLENDİRME PENCERESİ
+    ========================================== -->
+
+    <div id="degerlendirmePenceresi"
+         class="fis-arka-plan gizli">
+
+        <div class="fis-pencere degerlendirme-pencere">
+
+            <div class="fis-pencere-baslik">
+
+                <div>
+
+                    <h2>⭐ Ürün Değerlendirmeleri</h2>
+
+                    <p>
+                        Deneyiminizi bizimle paylaşın.
+                    </p>
+
+                </div>
+
+                <button type="button"
+                        id="degerlendirmeKapat"
+                        class="fis-kapat">
+
+                    ✕
+
+                </button>
+
+            </div>
+
+            <div id="degerlendirmeUrunleri"
+                 class="degerlendirme-urunleri">
+            </div>
+
+        </div>
+
+    </div>
+
+
+    <!-- =========================================
+         8. ÜRÜN YORUMLARINI GÖRÜNTÜLEME PENCERESİ
+    ========================================== -->
+
+    <div id="yorumlarPenceresi"
+         class="fis-arka-plan gizli">
+
+        <div class="fis-pencere yorumlar-pencere">
+
+            <div class="fis-pencere-baslik">
+
+                <div>
+
+                    <h2 id="yorumlarUrunAdi">
+                        Ürün Yorumları
+                    </h2>
+
+                    <p id="yorumlarOrtalama"></p>
+
+                </div>
+
+                <button type="button"
+                        id="yorumlarKapat"
+                        class="fis-kapat">
+
+                    ✕
+
+                </button>
+
+            </div>
+
+            <div id="yorumlarIcerik"
+                 class="yorumlar-icerik">
+            </div>
+
+        </div>
+
+    </div>
+
+
+    <!-- =========================================
          ALT BİLGİ
     ========================================== -->
 
     <footer>
+
         <p>
             © 2026 Bean &amp; Co. | Tüm hakları saklıdır.
         </p>
+
     </footer>
 
 
@@ -383,13 +513,20 @@
     ========================================== -->
 
     <script>
-        window.MASA_NO = {{ masa_no | tojson }};
-    </script>
+    window.MASA_NO = Number("{{ masa_no }}");
+</script>
 
 
     <!-- JAVASCRIPT -->
 
-    <script src="{{ url_for('static', filename='js/menu.js') }}"></script>
+    <script src="{{ url_for('static', filename='js/menu-ortak.js') }}"></script>
+<script src="{{ url_for('static', filename='js/menu-urunler.js') }}"></script>
+<script src="{{ url_for('static', filename='js/menu-sepet.js') }}"></script>
+<script src="{{ url_for('static', filename='js/menu-siparis.js') }}"></script>
+<script src="{{ url_for('static', filename='js/menu-fis.js') }}"></script>
+<script src="{{ url_for('static', filename='js/menu-degerlendirme.js') }}"></script>
+<script src="{{ url_for('static', filename='js/menu-gecmis-siparis.js') }}"></script>
+<script src="{{ url_for('static', filename='js/menu-baslat.js') }}"></script>
 
 </body>
 
