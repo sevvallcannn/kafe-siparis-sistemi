@@ -110,10 +110,15 @@ def kayit_ekle(app):
                 WHERE ma.musteri_id = ?
             """, (musteri_id,))
 
+            alerjen_yok_etiketi = metni_duzenle(
+                "Alerjen bulunmamaktadır"
+            )
+
             musteri_alerjenleri = {
-                metni_duzenle(satir["ad"])
-                for satir in cursor.fetchall()
-            }
+               metni_duzenle(satir["ad"])
+               for satir in cursor.fetchall()
+               if metni_duzenle(satir["ad"]) != alerjen_yok_etiketi
+}
 
             siparis_urunleri = []
             toplam_tutar = 0
@@ -137,10 +142,11 @@ def kayit_ekle(app):
 
                 # ALERJEN KONTROLÜ
                 urun_alerjenleri = {
-                    metni_duzenle(a)
-                    for a in (urun["alerjenler"] or "").split(",")
-                    if a.strip()
-                }
+    metni_duzenle(a)
+    for a in (urun["alerjenler"] or "").split(",")
+    if a.strip()
+    and metni_duzenle(a) != alerjen_yok_etiketi
+}
 
                 eslesen_alerjenler = (
                     musteri_alerjenleri.intersection(urun_alerjenleri)
@@ -375,7 +381,121 @@ def kayit_ekle(app):
         finally:
             baglanti.close()
 
+        # ==================================================
+    # MÜŞTERİ - GEÇMİŞ SİPARİŞLERİ GETİR
+    # ==================================================
 
+    @app.route("/api/musteri/gecmis-siparisler")
+    def musteri_gecmis_siparisleri():
+
+        musteri_id = session.get("musteri_id")
+
+        if not musteri_id:
+            return jsonify({
+                "basarili": False,
+                "mesaj": "Giriş yapmanız gerekiyor."
+            }), 401
+
+        baglanti = veritabani_baglantisi()
+
+        try:
+
+            cursor = baglanti.cursor()
+
+            # MÜŞTERİNİN SİPARİŞLERİNİ GETİR
+            cursor.execute("""
+                SELECT
+                    id,
+                    siparis_no,
+                    masa_no,
+                    toplam_tutar,
+                    durum,
+                    olusturma_tarihi
+                FROM siparisler
+                WHERE musteri_id = ?
+                ORDER BY id DESC
+            """, (musteri_id,))
+
+            siparisler = []
+
+            for siparis in cursor.fetchall():
+
+                siparis_verisi = dict(siparis)
+
+                # SİPARİŞİN ÜRÜNLERİNİ VE DEĞERLENDİRME BİLGİLERİNİ GETİR
+                cursor.execute("""
+                    SELECT
+                        su.id AS siparis_urun_id,
+                        su.urun_id,
+                        su.urun_adi,
+                        su.birim_fiyat,
+                        su.adet,
+                        su.ara_toplam,
+                        ud.id AS degerlendirme_id,
+                        ud.puan AS degerlendirme_puani,
+                        ud.yorum AS degerlendirme_yorumu
+
+                    FROM siparis_urunleri su
+
+                    LEFT JOIN urun_degerlendirmeleri ud
+                        ON ud.siparis_urun_id = su.id
+                        AND ud.musteri_id = ?
+
+                    WHERE su.siparis_id = ?
+
+                    ORDER BY su.id
+                """, (musteri_id, siparis["id"]))
+
+                urunler = []
+
+                for urun in cursor.fetchall():
+
+                    urun_verisi = dict(urun)
+
+                    degerlendirildi = (
+                        urun["degerlendirme_id"] is not None
+                    )
+
+                    urun_verisi["degerlendirildi"] = degerlendirildi
+
+                    urun_verisi["degerlendirebilir"] = (
+                        siparis["durum"] == "Teslim Edildi"
+                        and not degerlendirildi
+                    )
+
+                    urun_verisi["degerlendirme_yorumu"] = (
+                        urun["degerlendirme_yorumu"] or ""
+                    )
+
+                    # ÜRÜNÜN SEÇENEKLERİNİ GETİR
+                    cursor.execute("""
+                        SELECT
+                            grup_adi,
+                            secenek_adi,
+                            fiyat_farki
+                        FROM siparis_urun_secenekleri
+                        WHERE siparis_urun_id = ?
+                    """, (urun["siparis_urun_id"],))
+
+                    urun_verisi["secenekler"] = [
+                        dict(secenek)
+                        for secenek in cursor.fetchall()
+                    ]
+
+                    urunler.append(urun_verisi)
+
+                siparis_verisi["urunler"] = urunler
+
+                siparisler.append(siparis_verisi)
+
+            return jsonify({
+                "basarili": True,
+                "siparisler": siparisler
+            })
+
+        finally:
+            baglanti.close()
+            
     # ==================================================
     # QR KOD İLE MASA SEÇİMİ
     # ==================================================

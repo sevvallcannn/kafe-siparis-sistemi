@@ -346,6 +346,81 @@ td {
     .topbar { align-items: flex-start; gap: 15px; flex-direction: column; }
     .welcome h1 { font-size: 25px; }
 }
+/* =====================================
+   ALERJEN SEÇİM BALONCUKLARI
+===================================== */
+
+.alerjen-balon-alani {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-top: 10px;
+}
+
+.alerjen-balon {
+    display: inline-flex;
+    position: relative;
+    margin: 0;
+    cursor: pointer;
+    user-select: none;
+}
+
+.alerjen-balon input {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    margin: 0;
+    opacity: 0;
+}
+
+.alerjen-balon span {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 10px 17px;
+    border: 1px solid #c6a15b;
+    border-radius: 30px;
+    background: #fcfbf9;
+    color: #79563f;
+    font-size: 12px;
+    font-weight: 700;
+    transition: all 0.2s ease;
+}
+
+.alerjen-balon:hover span {
+    background: #f4eee8;
+    border-color: #79563f;
+}
+
+.alerjen-balon input:checked + span {
+    background: #79563f;
+    border-color: #79563f;
+    color: white;
+    box-shadow: 0 3px 8px rgba(121, 86, 63, 0.2);
+}
+
+.alerjen-balon input:checked + span::before {
+    content: "✓";
+    margin-right: 7px;
+}
+
+.alerjen-balon input:focus-visible + span {
+    outline: 2px solid #bd8750;
+    outline-offset: 3px;
+}
+
+.alerjen-aciklama {
+    color: #9b928b;
+    font-size: 11px;
+    margin-top: 10px;
+}
+
+.alerjen-bos {
+    color: #9b928b;
+    font-size: 12px;
+}
+
 </style>
 </head>
 
@@ -468,7 +543,73 @@ td {
         {% endfor %}
     </div>
 </section>
+<!-- MASA QR KODLARI -->
+<section class="card" id="masa-qr">
 
+    <h2>📱 Masa QR Kodları</h2>
+
+    <div class="card-desc">
+        QR kod oluşturmak istediğin masayı seç.
+    </div>
+
+    <label>MASA SEÇİNİZ</label>
+
+    <select id="masaSecimi" onchange="qrOlustur()">
+        <option value="">Masa seçiniz...</option>
+
+        {% for masa in masalar %}
+        <option value="{{ masa.masa_no }}">
+            Masa {{ masa.masa_no }}
+        </option>
+        {% endfor %}
+    </select>
+
+    <div id="qrSonuc"
+         style="
+         display:flex;
+         flex-direction:column;
+         align-items:center;
+         justify-content:center;
+         min-height:180px;
+         margin-top:12px;
+         padding:12px;
+         background:#fcfbf9;
+         border:1px solid #eee8e1;
+         border-radius:12px;
+         ">
+
+        <div id="qrGorsel"
+             style="
+             display:flex;
+             justify-content:center;
+             align-items:center;
+             min-height:120px;
+             ">
+        </div>
+
+    </div>
+
+    <div style="display:flex; justify-content:center; margin-top:12px;">
+
+    <button type="button"
+            id="qrYazdirBtn"
+            onclick="qrYazdir()"
+            disabled
+            style="
+            width:auto;
+            min-width:110px;
+            padding:9px 20px;
+            font-size:13px;
+            background:#4c8866;
+            opacity:0.4;
+            cursor:not-allowed;
+            ">
+        🖨️ QR Kodunu Yazdır
+    </button>
+
+</div>
+
+</section>
         <section class="card product-card" id="urun-ekle">
             <h2>Yeni Ürün Ekle</h2>
             <div class="card-desc">Menüye yeni bir ürün ekle.</div>
@@ -496,7 +637,36 @@ td {
     <div class="form-column">
 
         <label>ALERJEN BİLGİSİ</label>
-        <input type="text" name="alerjenler" placeholder="Örn. Süt, fındık, soya">
+
+<div class="alerjen-balon-alani">
+
+    {% for alerjen in alerjenler %}
+
+        <label class="alerjen-balon">
+
+            <input
+                type="checkbox"
+                name="alerjenler"
+                value="{{ alerjen.ad }}"
+            >
+
+            <span>{{ alerjen.ad }}</span>
+
+        </label>
+
+    {% else %}
+
+        <p class="alerjen-bos">
+            Henüz alerjen eklenmemiş.
+        </p>
+
+    {% endfor %}
+
+</div>
+
+<p class="alerjen-aciklama">
+    Ürünün içerdiği alerjenleri seçmek için baloncuklara tıklayın.
+</p>
 
         <label>ÜRÜN FOTOĞRAFI</label>
         <input type="file" name="foto" accept="image/png,image/jpeg,image/webp">
@@ -510,67 +680,286 @@ td {
 
     </div>
 
-    <section class="card" id="urunler">
-        <h2>Menüdeki Ürünler</h2>
-        <div class="card-desc">Eklenen tüm ürünleri buradan görüntüleyebilirsin.</div>
+    <!-- KATEGORİYE GÖRE ÜRÜN LİSTESİ -->
+<section class="card" id="urunler">
 
-        <div class="table-wrap">
-            <table>
-                <thead>
-                    <tr>
-                        <th>FOTOĞRAF</th>
-                        <th>ÜRÜN ADI</th>
-                        <th>FİYAT</th>
-                        <th>KATEGORİ</th>
-                        <th>ALERJENLER</th>
-                        <th>İŞLEM</th>
-                    </tr>
-                </thead>
+    <h2>Menüdeki Ürünler</h2>
 
-                <tbody>
-                    {% for urun in urunler %}
-                    <tr>
-                        <td><strong>{{ urun.ad }}</strong></td>
-                        <td>
-    {% if urun.foto %}
-        <img src="{{ url_for('static', filename='uploads/' + urun.foto) }}"
-             width="60" height="60"
-             style="object-fit:cover; border-radius:10px;">
-    {% else %}
-        <span style="color:#9b928b;">Fotoğraf yok</span>
-    {% endif %}
-</td>
-                        <td class="price">{{ urun.fiyat }} TL</td>
-                        <td>{{ urun.kategori_adi or 'Kategorisiz' }}</td>
-                        <td><span class="allergen">{{ urun.alerjenler or 'Yok' }}</span></td>
-                       <td>
-    <a href="/urun-duzenle/{{ urun.id }}"
-       style="color:#79563f; text-decoration:none; font-weight:700; margin-right:12px;">
-       ✎ Düzenle
-    </a>
-         <a href="{{ url_for('urun_secenekleri', urun_id=urun.id) }}"
-        style="color:#285c49; text-decoration:none; font-weight:700; margin-right:12px;">
-        Seçenekler / Fiyatlar
-     </a>
+    <div class="card-desc">
+        Görüntülemek istediğin kategoriyi seç.
+    </div>
 
-    <a class="delete"
-       href="/urun-sil/{{ urun.id }}"
-       onclick="return confirm('Bu ürünü silmek istediğine emin misin?')">
-       Sil
-    </a>
-</td>
-                    </tr>
-                    {% else %}
-                    <tr>
-                        <td colspan="6" class="empty">Henüz ürün eklenmedi. İlk ürününü ekleyebilirsin!</td>
-                    </tr>
-                    {% endfor %}
-                </tbody>
-            </table>
+    <!-- KATEGORİ BALONCUKLARI -->
+    <div class="category-list" id="menuCategoryList">
+
+        {% for kategori in kategoriler %}
+
+        <button
+            type="button"
+            class="menu-category"
+            data-category="{{ kategori.id }}"
+            onclick="kategoriSec(this)"
+            style="
+            background:#f4eee8;
+            color:#79563f;
+            border:1px solid #eee8e1;
+            border-radius:30px;
+            padding:10px 18px;
+            margin:0;
+            font-size:12px;
+            font-weight:700;
+            ">
+
+            {{ kategori.ad }}
+
+        </button>
+
+        {% else %}
+
+        <span class="empty">Henüz kategori eklenmedi.</span>
+
+        {% endfor %}
+
+    </div>
+
+    <div id="categoryHint"
+         style="text-align:center; padding:30px; color:#9b928b;">
+
+        👆 Ürünleri görmek için yukarıdan bir kategori seç.
+
+    </div>
+
+    <!-- ÜRÜN TABLOSU -->
+    <div class="table-wrap"
+         id="productTable"
+         style="display:none;">
+
+        <table>
+
+            <thead>
+                <tr>
+                    <th>ÜRÜN ADI</th>
+                    <th>FOTOĞRAF</th>
+                    <th>FİYAT</th>
+                    <th>KATEGORİ</th>
+                    <th>ALERJENLER</th>
+                    <th>İŞLEM</th>
+                </tr>
+            </thead>
+
+            <tbody id="productTableBody">
+
+                {% for urun in urunler %}
+
+                <tr class="product-row"
+                    data-category="{{ urun.kategori_id }}">
+
+                    <td><strong>{{ urun.ad }}</strong></td>
+
+                    <td>
+                        {% if urun.foto %}
+                            <img src="{{ url_for('static', filename='uploads/' + urun.foto) }}"
+                                 width="60"
+                                 height="60"
+                                 style="object-fit:cover; border-radius:10px;">
+                        {% else %}
+                            <span style="color:#9b928b;">Fotoğraf yok</span>
+                        {% endif %}
+                    </td>
+
+                    <td class="price">{{ urun.fiyat }} TL</td>
+
+                    <td>{{ urun.kategori_adi or 'Kategorisiz' }}</td>
+
+                    <td>
+                        <span class="allergen">
+                            {{ urun.alerjenler or 'Yok' }}
+                        </span>
+                    </td>
+
+                    <td>
+
+                        <a href="/urun-duzenle/{{ urun.id }}"
+                           style="color:#79563f; text-decoration:none; font-weight:700; margin-right:12px;">
+                            ✎ Düzenle
+                        </a>
+
+                        <a href="{{ url_for('urun_secenekleri', urun_id=urun.id) }}"
+                           style="color:#285c49; text-decoration:none; font-weight:700; margin-right:12px;">
+                            Seçenekleri Yönet
+                        </a>
+
+                        <a class="delete"
+                           href="/urun-sil/{{ urun.id }}"
+                           onclick="return confirm('Bu ürünü silmek istediğine emin misin?')">
+                            Sil
+                        </a>
+
+                    </td>
+
+                </tr>
+
+                {% endfor %}
+
+            </tbody>
+
+        </table>
+
+        <div id="noProducts"
+             style="display:none; text-align:center; padding:25px; color:#9b928b;">
+            Bu kategoride henüz ürün bulunmuyor.
         </div>
-    </section>
 
-</main>
+    </div>
+
+</section>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+
+<script>
+
+let aktifQr = false;
+
+function qrOlustur() {
+
+    const masaNo = document.getElementById("masaSecimi").value;
+    const qrGorsel = document.getElementById("qrGorsel");
+    const yazdirBtn = document.getElementById("qrYazdirBtn");
+
+    qrGorsel.innerHTML = "";
+
+    if (!masaNo) {
+
+        yazdirBtn.disabled = true;
+        yazdirBtn.style.setProperty("opacity", "0.4", "important");
+        yazdirBtn.style.cursor = "not-allowed";
+
+        aktifQr = false;
+        return;
+    }
+
+    const masaAdresi = window.location.origin + "/masa/" + masaNo;
+
+    new QRCode(qrGorsel, {
+        text: masaAdresi,
+        width: 120,
+        height: 120,
+        colorDark: "#29231f",
+        colorLight: "#ffffff",
+        correctLevel: QRCode.CorrectLevel.H
+    });
+
+    aktifQr = true;
+
+    yazdirBtn.disabled = false;
+    yazdirBtn.style.setProperty("opacity", "1", "important");
+    yazdirBtn.style.setProperty("cursor", "pointer", "important");
+}
+
+
+function qrYazdir() {
+
+    if (!aktifQr) {
+        alert("Önce bir masa seçmelisiniz.");
+        return;
+    }
+
+    const qrGorsel = document.getElementById("qrGorsel");
+
+    const qrResmi = qrGorsel.querySelector("img") ||
+                    qrGorsel.querySelector("canvas");
+
+    if (!qrResmi) {
+        alert("QR kod bulunamadı.");
+        return;
+    }
+
+    const resim = qrResmi.tagName === "CANVAS"
+        ? qrResmi.toDataURL("image/png")
+        : qrResmi.src;
+
+    const masaNo = document.getElementById("masaSecimi").value;
+
+    const pencere = window.open("", "_blank");
+
+    if (!pencere) {
+        alert("Açılır pencerelere izin vermelisiniz.");
+        return;
+    }
+
+    pencere.document.write(`
+        <html>
+        <head>
+            <title>Masa ${masaNo} QR Kodu</title>
+        </head>
+
+        <body style="text-align:center; font-family:Arial; padding:40px;">
+
+            <h2>Bean & Co.</h2>
+            <h3>Masa ${masaNo}</h3>
+
+            <img src="${resim}" style="width:250px;">
+
+            <p>Sipariş vermek için QR kodu okutun.</p>
+
+            <script>
+                window.onload = function() {
+                    window.print();
+                };
+            <\/script>
+
+        </body>
+        </html>
+    `);
+
+    pencere.document.close();
+}
+function kategoriSec(buton) {
+
+    const secilenKategori = buton.dataset.category;
+
+    const butonlar = document.querySelectorAll(".menu-category");
+
+    butonlar.forEach(function (b) {
+
+        b.style.background = "#f4eee8";
+        b.style.color = "#79563f";
+        b.style.borderColor = "#eee8e1";
+
+    });
+
+    buton.style.background = "#79563f";
+    buton.style.color = "#ffffff";
+    buton.style.borderColor = "#79563f";
+
+    document.getElementById("categoryHint").style.display = "none";
+
+    document.getElementById("productTable").style.display = "block";
+
+    const urunler = document.querySelectorAll(".product-row");
+
+    let gorunenUrun = false;
+
+    urunler.forEach(function (urun) {
+
+        if (urun.dataset.category === secilenKategori) {
+
+            urun.style.display = "table-row";
+            gorunenUrun = true;
+
+        } else {
+
+            urun.style.display = "none";
+
+        }
+
+    });
+
+    document.getElementById("noProducts").style.display =
+        gorunenUrun ? "none" : "block";
+
+}
+</script>
 
 </body>
 </html>

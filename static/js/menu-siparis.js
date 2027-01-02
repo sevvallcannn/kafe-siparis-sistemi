@@ -119,9 +119,7 @@ if (siparisiOnayla) {
 
             fisOlustur.classList.remove("gizli");
 
-            if (urunleriDegerlendir) {
-                urunleriDegerlendir.classList.remove("gizli");
-            }
+           
 
 
             sepetiGuncelle();

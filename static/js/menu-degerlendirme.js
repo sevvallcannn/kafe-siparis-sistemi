@@ -1,36 +1,14 @@
 // =========================================
-// 29. ÜRÜN DEĞERLENDİRME PENCERESİ
-// =========================================
-
-if (urunleriDegerlendir) {
-
-    urunleriDegerlendir.addEventListener("click", function () {
-
-        if (!onayliSiparis || !sepet.length) {
-            alert("Değerlendirebileceğiniz bir sipariş bulunamadı.");
-            return;
-        }
-
-        degerlendirmeFormlariniOlustur();
-
-        degerlendirmePenceresi.classList.remove("gizli");
-
-        document.body.style.overflow = "hidden";
-
-    });
-
-}
-
-
-// =========================================
 // 30. DEĞERLENDİRME FORMLARINI OLUŞTUR
 // =========================================
+let aktifDegerlendirmeUrunleri = [];
+function degerlendirmeFormlariniOlustur(urunListesi = sepet) {
 
-function degerlendirmeFormlariniOlustur() {
+    aktifDegerlendirmeUrunleri = urunListesi;
 
     degerlendirmeUrunleri.innerHTML = "";
 
-    sepet.forEach(function (urun) {
+    urunListesi.forEach(function (urun) {
 
         const urunId = Number(urun.siparis_urun_id);
 
@@ -200,7 +178,11 @@ degerlendirmeUrunleri.addEventListener("click", async function (event) {
 
         alert("Değerlendirmeniz başarıyla kaydedildi. Teşekkür ederiz!");
 
-        degerlendirmeFormlariniOlustur();
+       degerlendirmeFormlariniOlustur(aktifDegerlendirmeUrunleri);
+
+if (typeof gecmisSiparisleriYukle === "function") {
+    await gecmisSiparisleriYukle();
+}
 
         if (typeof menuVerileriniYukle === "function") {
             await menuVerileriniYukle();
@@ -227,7 +209,17 @@ degerlendirmeKapat.addEventListener("click", function () {
 
     degerlendirmePenceresi.classList.add("gizli");
 
-    document.body.style.overflow = "";
+    const gecmisPenceresi =
+        document.getElementById("gecmisSiparisPenceresi");
+
+    if (
+        gecmisPenceresi &&
+        !gecmisPenceresi.classList.contains("gizli")
+    ) {
+        document.body.style.overflow = "hidden";
+    } else {
+        document.body.style.overflow = "";
+    }
 
 });
 

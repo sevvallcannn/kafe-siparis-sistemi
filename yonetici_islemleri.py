@@ -603,7 +603,7 @@ def kayit_ekle(app):
     # SEÇENEK GRUBU SİL
     # --------------------------------------------------
 
-    @app.route("/secenek-grubu-sil/<int:grup_id>")
+    @app.route("/secenek-grubu-sil/<int:grup_id>", methods=["POST"])
     def secenek_grubu_sil(grup_id):
 
         baglanti = veritabani_baglantisi()
@@ -742,7 +742,7 @@ def kayit_ekle(app):
     # SEÇENEK SİL
     # --------------------------------------------------
 
-    @app.route("/secenek-sil/<int:secenek_id>")
+    @app.route("/secenek-sil/<int:secenek_id>", methods=["POST"])
     def secenek_sil(secenek_id):
 
         baglanti = veritabani_baglantisi()

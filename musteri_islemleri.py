@@ -539,11 +539,15 @@ def kayit_ekle(app):
 
             cursor = baglanti.cursor()
 
-            # ÜRÜNÜN BU MÜŞTERİNİN SİPARİŞİNDE OLDUĞUNU KONTROL ET
+                        # ÜRÜNÜN BU MÜŞTERİNİN SİPARİŞİNDE
+            # VE TESLİM EDİLMİŞ OLDUĞUNU KONTROL ET
+
             cursor.execute("""
                 SELECT
                     siparis_urunleri.id,
-                    siparis_urunleri.urun_id
+                    siparis_urunleri.urun_id,
+                    siparisler.durum AS siparis_durumu
+
                 FROM siparis_urunleri
 
                 INNER JOIN siparisler
@@ -559,6 +563,12 @@ def kayit_ekle(app):
                 return jsonify({
                     "basarili": False,
                     "mesaj": "Bu ürünü değerlendirme yetkiniz bulunmuyor."
+                }), 403
+
+            if siparis_urunu["siparis_durumu"] != "Teslim Edildi":
+                return jsonify({
+                    "basarili": False,
+                    "mesaj": "Sipariş teslim edilmeden değerlendirme yapamazsınız."
                 }), 403
 
             urun_id = siparis_urunu["urun_id"]

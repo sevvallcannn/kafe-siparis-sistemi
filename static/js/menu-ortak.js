@@ -178,7 +178,9 @@ async function menuVerileriniYukle() {
 
     try {
 
-        const cevap = await fetch("/api/menu/veriler");
+        const cevap = await fetch("/api/menu/veriler", {
+    cache: "no-store"
+});
 
         if (!cevap.ok) {
             throw new Error("Menü verileri alınamadı.");

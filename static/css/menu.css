@@ -1738,7 +1738,7 @@ footer {
 /* BEAN & CO. LOGO */
 
 .logo h1 {
-    color: #193f33;
+    color: white;
     font-family: Georgia, serif;
     font-size: 36px;
     font-weight: 700;
@@ -1747,7 +1747,7 @@ footer {
 }
 
 .logo p {
-    color: #6b8177;
+    color: white;
     font-family: Arial, sans-serif;
     font-size: 11px;
     font-weight: 500;
@@ -2202,4 +2202,191 @@ footer {
         align-items: flex-start;
         flex-direction: column;
     }
+}
+/* ==========================================
+   GEÇMİŞ SİPARİŞLER PENCERESİ
+========================================== */
+
+.gecmis-siparis-pencere {
+    width: min(700px, 92%);
+    max-height: 85vh;
+    overflow-y: auto;
+    background: #fffdf8;
+    border-radius: 20px;
+    padding: 26px;
+}
+
+.gecmis-siparis-icerik {
+    margin-top: 20px;
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+}
+
+/* SİPARİŞ KARTI */
+
+.gecmis-siparis-kart {
+    background: #ffffff;
+    border: 1px solid #e8e2d8;
+    border-radius: 15px;
+    padding: 18px;
+    box-shadow: 0 4px 14px rgba(23, 63, 50, 0.05);
+}
+
+/* SİPARİŞ BAŞLIĞI */
+
+.gecmis-siparis-baslik {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    flex-wrap: wrap;
+}
+
+.gecmis-siparis-baslik strong {
+    color: #173f32;
+    font-size: 16px;
+}
+
+.gecmis-siparis-durum {
+    background: #e8f2eb;
+    color: #173f32;
+    padding: 6px 12px;
+    border-radius: 20px;
+    font-size: 12px;
+    font-weight: 600;
+}
+
+.gecmis-siparis-bilgiler {
+    color: #81796e;
+    font-size: 13px;
+    margin-top: 10px;
+}
+
+/* SİPARİŞTEKİ ÜRÜNLER */
+
+.gecmis-siparis-urunler {
+    margin-top: 15px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
+.gecmis-siparis-urun {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    flex-wrap: wrap;
+    background: #faf8f3;
+    border-radius: 12px;
+    padding: 13px;
+}
+
+.gecmis-siparis-urun-bilgi {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+}
+
+.gecmis-siparis-urun-bilgi strong {
+    color: #173f32;
+    font-size: 14px;
+}
+
+.gecmis-siparis-urun-bilgi span,
+.gecmis-siparis-urun-bilgi small {
+    color: #81796e;
+    font-size: 12px;
+}
+
+/* DEĞERLENDİRME BUTONU */
+
+.gecmis-degerlendir-butonu {
+    border: none;
+    background: #173f32;
+    color: white;
+    padding: 10px 14px;
+    border-radius: 9px;
+    cursor: pointer;
+    font-size: 12px;
+    font-weight: 600;
+    transition: 0.2s;
+}
+
+.gecmis-degerlendir-butonu:hover {
+    background: #bd8750;
+}
+
+/* DEĞERLENDİRİLDİ BİLGİSİ */
+
+.urun-degerlendirildi {
+    color: #34734d;
+    font-size: 12px;
+    font-weight: 600;
+}
+
+.degerlendirme-bekliyor {
+    color: #a27b43;
+    font-size: 12px;
+}
+
+/* BOŞ SİPARİŞ LİSTESİ */
+
+.gecmis-siparis-bos {
+    text-align: center;
+    padding: 35px 15px;
+    color: #81796e;
+}
+
+.gecmis-siparis-bos span {
+    font-size: 38px;
+}
+
+.gecmis-siparis-bos h3 {
+    color: #173f32;
+    margin: 12px 0 6px;
+}
+
+/* DEĞERLENDİRME PENCERESİ */
+
+.degerlendirme-pencere {
+    width: min(520px, 92%);
+    max-height: 85vh;
+    overflow-y: auto;
+}
+
+/* MOBİL UYUMLULUK */
+
+@media (max-width: 600px) {
+
+    .gecmis-siparis-pencere {
+        padding: 18px;
+    }
+
+    .gecmis-siparis-urun {
+        align-items: flex-start;
+        flex-direction: column;
+    }
+
+    .gecmis-degerlendir-butonu {
+        width: 100%;
+    }
+
+}
+/* Alerjilerim butonunu biraz büyüt */
+.ust-menu-butonlar .alerjilerim-butonu {
+    padding: 13px 19px;
+    font-size: 14px;
+}
+
+/* Geçmiş siparişler butonu */
+.gecmis-siparis-butonu {
+    white-space: nowrap;
+}
+/* ÜST MENÜ KOYU YEŞİL BANT */
+
+/* Menü keşfedildikten sonra üst menüyü yeşil yap */
+body:has(#karsilamaEkrani.gizli) .ust-menu {
+    background: #173f32 !important;
 }

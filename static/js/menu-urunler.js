@@ -60,10 +60,18 @@ function kategorileriGoster() {
 // 9. MENÜYÜ KEŞFET
 // ==========================================
 
+// ==========================================
+// 9. MENÜYÜ KEŞFET
+// ==========================================
+
 if (menuKesfet) {
 
-    menuKesfet.addEventListener("click", function () {
+    menuKesfet.addEventListener("click", async function () {
 
+        // GÜNCEL MENÜ VERİLERİNİ YENİDEN YÜKLE
+        await menuVerileriniYukle();
+
+        // EKRANI AÇ
         karsilamaEkrani.classList.add("gizli");
         kategoriEkrani.classList.remove("gizli");
 
@@ -160,78 +168,122 @@ function urunleriGoster(kategoriAdi) {
             : `<div class="urun-foto-yok">Fotoğraf bulunmuyor</div>`;
 
 
-        const urunAlerjenleri = typeof urun.alerjenler === "string"
-            ? urun.alerjenler
-                .split(",")
-                .map(function (alerjen) {
-                    return alerjen.trim().toLocaleLowerCase("tr-TR");
-                })
-                .filter(Boolean)
-            : [];
+        // ==========================================
+// ALERJEN KONTROLÜ
+// ==========================================
+
+// Alerjen bulunmamaktadır ifadesi gerçek alerjen değildir.
+const alerjenYokEtiketi =
+    "alerjen bulunmamaktadır";
+
+const urunAlerjenMetni =
+    String(urun.alerjenler || "").trim();
 
 
-        const secilenAlerjenler = musteriAlerjenleri.map(function (alerjen) {
+// ÜRÜNÜN GERÇEK ALERJENLERİ
+
+const urunAlerjenleri = urunAlerjenMetni
+    ? urunAlerjenMetni
+        .split(",")
+        .map(function (alerjen) {
             return alerjen.trim().toLocaleLowerCase("tr-TR");
-        });
+        })
+        .filter(function (alerjen) {
+            return alerjen &&
+                   alerjen !== alerjenYokEtiketi;
+        })
+    : [];
 
 
-        const eslesenAlerjenler = urunAlerjenleri.filter(function (alerjen) {
-            return secilenAlerjenler.includes(alerjen);
-        });
+// MÜŞTERİNİN GERÇEK ALERJEN TERCİHLERİ
+
+const secilenAlerjenler = musteriAlerjenleri
+    .map(function (alerjen) {
+        return alerjen.trim().toLocaleLowerCase("tr-TR");
+    })
+    .filter(function (alerjen) {
+        return alerjen &&
+               alerjen !== alerjenYokEtiketi;
+    });
 
 
-        if (eslesenAlerjenler.length > 0) {
-            return;
-        }
+// EŞLEŞEN GERÇEK ALERJENLER
+
+const eslesenAlerjenler = urunAlerjenleri.filter(
+    function (alerjen) {
+        return secilenAlerjenler.includes(alerjen);
+    }
+);
 
 
-        const alerjenBilgisiEksik = urunAlerjenleri.length === 0;
+// ALERJEN BİLGİSİ KONTROLÜ
 
-        const tercihlerYuklenemedi = !alerjenTercihleriYuklendi;
+const alerjenBilgisiEksik = !urunAlerjenMetni;
 
-        let alerjenBilgisi = "";
-        let butonDurumu = "";
-        let butonMetni = "Seçenekleri Gör";
+const tercihlerYuklenemedi =
+    !alerjenTercihleriYuklendi;
 
-
-        if (tercihlerYuklenemedi) {
-
-            alerjenBilgisi = `
-                <p class="alerjen-uyari">
-                    Alerjen tercihleriniz yüklenemedi.
-                    Lütfen sayfayı yenileyin.
-                </p>
-            `;
-
-            butonDurumu = "disabled";
-            butonMetni = "Şu anda eklenemiyor";
-
-        } else if (alerjenBilgisiEksik) {
-
-            alerjenBilgisi = `
-                <p class="alerjen-uyari">
-                    Alerjen bilgisi belirtilmemiş.
-                    Personelden bilgi alınız.
-                </p>
-            `;
-
-            butonDurumu = "disabled";
-            butonMetni = "Bilgi bekleniyor";
-
-        } else {
-
-            alerjenBilgisi = `
-                <p class="alerjen-normal">
-                    Alerjenler:
-                    ${guvenliMetin(urun.alerjenler)}
-                </p>
-            `;
-
-        }
+let alerjenBilgisi = "";
+let butonDurumu = "";
+let butonMetni = "Seçenekleri Gör";
 
 
+// ALERJEN KONTROLÜ SONUCU
+
+if (tercihlerYuklenemedi) {
+
+    alerjenBilgisi = `
+        <p class="alerjen-uyari">
+            Alerjen tercihleriniz yüklenemedi.
+            Lütfen sayfayı yenileyin.
+        </p>
+    `;
+
+    butonDurumu = "disabled";
+    butonMetni = "Şu anda eklenemiyor";
+
+} else if (alerjenBilgisiEksik) {
+
+    alerjenBilgisi = `
+        <p class="alerjen-uyari">
+            Alerjen bilgisi belirtilmemiş.
+            Personelden bilgi alınız.
+        </p>
+    `;
+
+    butonDurumu = "disabled";
+    butonMetni = "Bilgi bekleniyor";
+
+} else if (eslesenAlerjenler.length > 0) {
+
+    alerjenBilgisi = `
+        <p class="alerjen-uyari">
+            ⚠️ Seçtiğiniz alerjenleri içeriyor.
+        </p>
+    `;
+
+    butonDurumu = "disabled";
+    butonMetni = "Alerjen nedeniyle eklenemiyor";
+
+} else if (urunAlerjenleri.length === 0) {
+
+    alerjenBilgisi = `
+        <p class="alerjen-normal">
+            ✓ Alerjen bulunmamaktadır.
+        </p>
+    `;
+
+} else {
+
+    alerjenBilgisi = `
+        <p class="alerjen-normal">
+            Alerjenler:
+            ${guvenliMetin(urun.alerjenler)}
+        </p>
+    `;
+
+}
         const ortalamaPuan = Number(urun.ortalama_puan || 0);
-
         const degerlendirmeSayisi = Number(
             urun.degerlendirme_sayisi || 0
         );
